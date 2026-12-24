@@ -86,6 +86,7 @@ def test_generate(client):
     assert len(posts) == 4 and calls[0] == [("Fixed Acme's checkout", True)]
     assert posts[0]["hashtags"] == ["flutter", "dev"] and posts[0]["status"] == "draft"
     first = datetime.fromisoformat(posts[0]["scheduledAt"].replace("Z", "+00:00"))
+    assert first.utcoffset() is not None  # JSON must carry the zone, or browsers shift it to local time
     assert first.hour == 4 and first.minute == 0  # 09:00 Karachi (UTC+5) == 04:00 UTC
     assert client.post("/api/generate").status_code == 409  # same week twice
     assert len(calls) == 1  # and Claude was not called again

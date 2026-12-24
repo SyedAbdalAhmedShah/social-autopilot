@@ -1,31 +1,35 @@
 'use client';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useStore } from '@/lib/store';
-import { DAYS, SLOTS, PLATFORMS } from '@/lib/data';
+import { DAYS, PLATFORMS } from '@/lib/data';
 
 export default function Home() {
-  const { posts, approvedCount, entries, accounts } = useStore();
+  const { posts, approvedCount, entries, accounts, weekLabel, generate } = useStore();
+  const [busy, setBusy] = useState(false);
+  const draft = async () => { setBusy(true); try { await generate(); } catch {} finally { setBusy(false); } };
   const total = posts.length;
   const left = total - approvedCount;
-  const pct = Math.round((approvedCount / total) * 100);
+  const pct = total ? Math.round((approvedCount / total) * 100) : 0;
   const connected = PLATFORMS.filter((p) => accounts[p]).length;
   const upcoming = posts.filter((p) => p.approved).slice(0, 3);
   const steps = [
-    { t: 'Log your work', n: `${entries.length} entries this week`, s: 'done' },
-    { t: 'Drafts are ready', n: `${total} posts written for you`, s: 'done' },
-    { t: 'Review and approve', n: left ? `${left} left, about ${Math.max(2, left)} minutes` : 'All approved', s: left ? 'now' : 'done' },
-    { t: 'Posts go out on schedule', n: 'One platform after another', s: left ? 'todo' : 'now' },
+    { t: 'Log your work', n: `${entries.length} entries this week`, s: entries.length ? 'done' : 'now' },
+    { t: 'Drafts are ready', n: total ? `${total} posts written for you` : 'Generate them when your log is ready', s: total ? 'done' : entries.length ? 'now' : 'todo' },
+    { t: 'Review and approve', n: !total ? 'Nothing to review yet' : left ? `${left} left, about ${Math.max(2, left)} minutes` : 'All approved', s: !total ? 'todo' : left ? 'now' : 'done' },
+    { t: 'Posts go out on schedule', n: 'One platform after another', s: total && !left ? 'now' : 'todo' },
   ];
   return (
     <div className="container stack g24" style={{ gap: 28 }}>
       <section className="hero-card">
         <div className="stack g16" style={{ flex: '1 1 440px' }}>
-          <span className="eyebrow">Sunday, Dec 20</span>
+          <span className="eyebrow">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span>
           <h1 className="serif" style={{ fontSize: 'clamp(32px,5vw,44px)', lineHeight: 1.1, maxWidth: 560 }}>
-            {left ? 'Your week is drafted. Ten minutes to approve it.' : 'All set. Your week is ready to go.'}
+            {!total ? 'Log your week, then let Claude draft it.' : left ? 'Your week is drafted. Ten minutes to approve it.' : 'All set. Your week is ready to go.'}
           </h1>
           <p className="soft" style={{ margin: 0, fontSize: 16, maxWidth: 520 }}>
-            We turned your work log into {total} posts for Dec 21 to 27. Review them, tweak what you like, and Sunday takes care of the rest.
+            {total ? `We turned your work log into ${total} posts for ${weekLabel}. Review them, tweak what you like, and Sunday takes care of the rest.`
+              : `Write a few lines about what you worked on. When you're ready, we draft your posts for ${weekLabel}.`}
           </p>
           <div className="stack g8" style={{ maxWidth: 480 }}>
             <div className="row" style={{ justifyContent: 'space-between', fontSize: 14 }}>
@@ -34,8 +38,11 @@ export default function Home() {
             <div className="bar" style={{ height: 10 }}><span style={{ width: `${pct}%` }} /></div>
           </div>
           <div className="row wrap g12" style={{ marginTop: 4 }}>
-            <Link href="/app/review" className="btn btn-primary btn-lg">{left ? 'Start reviewing' : 'See your posts'}</Link>
+            {total > 0 && <Link href="/app/review" className="btn btn-primary btn-lg">{left ? 'Start reviewing' : 'See your posts'}</Link>}
             <Link href="/app/log" className="btn btn-lg">Add to this week&apos;s log</Link>
+            <button className={`btn btn-lg ${total ? '' : 'btn-primary'}`} onClick={draft} disabled={busy || !entries.length}>
+              {busy ? 'Writing your posts… about a minute' : total ? 'Draft next week' : 'Generate drafts'}
+            </button>
           </div>
         </div>
         <ol className="steps" style={{ flex: '0 1 360px', minWidth: 260, alignSelf: 'center' }}>
@@ -60,7 +67,7 @@ export default function Home() {
           {upcoming.length === 0 && <p className="muted">Nothing approved yet. Approve a post and it shows up here.</p>}
           {upcoming.map((p) => (
             <div key={p.id} className="row wrap g16" style={{ padding: '14px 0', borderTop: '1px solid var(--line)' }}>
-              <div style={{ flex: '0 0 96px' }}><strong style={{ fontSize: 14 }}>{DAYS[p.day]}</strong><div className="muted" style={{ fontSize: 13 }}>{SLOTS[p.slot]}</div></div>
+              <div style={{ flex: '0 0 96px' }}><strong style={{ fontSize: 14 }}>{DAYS[p.day]}</strong><div className="muted" style={{ fontSize: 13 }}>{p.time}</div></div>
               <span style={{ flex: '1 1 220px', fontSize: 15 }}>{p.hook}</span>
               <span className="muted" style={{ fontSize: 12, fontWeight: 600 }}>IG · X · Threads · LinkedIn</span>
             </div>

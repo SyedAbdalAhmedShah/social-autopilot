@@ -7,7 +7,12 @@ export default function WorkLog() {
   const { entries, addEntry } = useStore();
   const [text, setText] = useState('');
   const [priv, setPriv] = useState(true);
-  const save = () => { if (!text.trim()) return; addEntry(text.trim(), priv); setText(''); };
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    if (!text.trim()) return;
+    setBusy(true);
+    try { await addEntry(text.trim(), priv); setText(''); } catch {} finally { setBusy(false); } // failure shows in the toast; text stays
+  };
   return (
     <div className="container stack" style={{ gap: 28 }}>
       <header className="stack g8">
@@ -25,7 +30,7 @@ export default function WorkLog() {
             </div>
             <div className="row wrap g12" style={{ justifyContent: 'space-between', borderTop: '1px solid var(--line)', paddingTop: 16 }}>
               <label className="row g8 soft" style={{ fontSize: 14 }}><input type="checkbox" checked={priv} onChange={(e) => setPriv(e.target.checked)} style={{ width: 18, height: 18 }} /> Keep client names private</label>
-              <button className="btn btn-primary" onClick={save} disabled={!text.trim()}>Save entry</button>
+              <button className="btn btn-primary" onClick={save} disabled={!text.trim() || busy}>Save entry</button>
             </div>
           </div>
           <div className="stack g16">

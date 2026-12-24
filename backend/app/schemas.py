@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from zoneinfo import available_timezones
 from typing import Annotated, Literal
 
@@ -15,6 +15,8 @@ def _tz(v: str) -> str:
 
 
 Timezone = Annotated[str, AfterValidator(_tz)]
+# SQLite drops tzinfo; every stored datetime is UTC, so say so in the JSON (browsers read naive ISO as local time)
+UTC = Annotated[datetime, AfterValidator(lambda d: d if d.tzinfo else d.replace(tzinfo=timezone.utc))]
 Slot = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
@@ -52,7 +54,7 @@ class EntryIn(Schema):
 
 class EntryOut(EntryIn):
     id: int
-    created_at: datetime
+    created_at: UTC
 
 
 class PostPatch(Schema):
@@ -69,7 +71,7 @@ class PostPatch(Schema):
 class PostOut(Schema):
     id: int
     status: str
-    scheduled_at: datetime | None
+    scheduled_at: UTC | None
     project: str
     hook: str
     body: str
@@ -77,10 +79,10 @@ class PostOut(Schema):
     image_prompt: str
     image_url: str
     platforms: list[str]
-    created_at: datetime
+    created_at: UTC
 
 
 class AccountOut(Schema):
     platform: Platform
     connected: bool
-    expires_at: datetime | None = None
+    expires_at: UTC | None = None

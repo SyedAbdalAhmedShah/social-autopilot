@@ -5,25 +5,37 @@ import { useStore } from '@/lib/store';
 import { LIMITS, PLATFORMS, postText, when, type Platform } from '@/lib/data';
 
 export default function Review() {
-  const { posts, approvedCount, updatePost } = useStore();
-  const [sel, setSel] = useState(1);
+  const { posts, approvedCount, editPost, savePost, approvePost } = useStore();
+  const [sel, setSel] = useState(0);
   const [plat, setPlat] = useState<Platform>('Instagram');
   const [toast, setToast] = useState('');
   useEffect(() => {
     const id = Number(new URLSearchParams(window.location.search).get('post'));
-    if (!Number.isNaN(id) && window.location.search.includes('post=')) setSel(Math.max(0, Math.min(id, posts.length - 1)));
+    const i = posts.findIndex((x) => x.id === id);
+    if (i >= 0) setSel(i);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 2200); return () => clearTimeout(t); }, [toast]);
   const total = posts.length;
   const left = total - approvedCount;
-  const p = posts[sel];
+  if (!total) return (
+    <div className="container stack g16">
+      <h1 className="serif" style={{ fontSize: 'clamp(28px,4vw,36px)', lineHeight: 1.1 }}>Nothing to review yet</h1>
+      <p className="soft" style={{ margin: 0 }}>Log your work, then generate this week&apos;s drafts from the home page.</p>
+      <Link href="/app" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>Go to this week</Link>
+    </div>
+  );
+  const p = posts[Math.min(sel, total - 1)];
   const text = postText(p);
   const limit = LIMITS[plat];
   const over = text.length > limit;
   const shown = plat === 'X' ? text.slice(0, 280) : text;
   const next = () => setSel((i) => Math.min(i + 1, total - 1));
-  const approve = () => { if (!p.approved) { updatePost(p.id, { approved: true }); setToast(`Approved · ${approvedCount + 1} of ${total}`); } next(); };
+  const approve = async () => {
+    if (!p.approved) { try { await approvePost(p.id); } catch { return; } setToast(`Approved · ${approvedCount + 1} of ${total}`); }
+    next();
+  };
+  const blur = () => { savePost(p.id).catch(() => {}); }; // failure shows in the store's toast; the edit stays
   return (
     <div className="container stack g16" style={{ maxWidth: 1360, gap: 20 }}>
       <div className="row wrap g16" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
@@ -60,11 +72,11 @@ export default function Review() {
             <span className={`pill ${p.approved ? 'pill-ok' : 'pill-warn'}`}>{p.approved ? 'Approved' : 'Needs review'}</span>
           </div>
           <div><label className="lbl" htmlFor="hook">Hook <span className="muted" style={{ fontWeight: 400 }}>· the first line people see</span></label>
-            <input id="hook" className="input" style={{ fontSize: 18, fontWeight: 600 }} value={p.hook} onChange={(e) => updatePost(p.id, { hook: e.target.value })} /></div>
+            <input id="hook" className="input" style={{ fontSize: 18, fontWeight: 600 }} value={p.hook} onChange={(e) => editPost(p.id, { hook: e.target.value })} onBlur={blur} disabled={p.status === 'posted'} /></div>
           <div><label className="lbl" htmlFor="body">Story</label>
-            <textarea id="body" className="input" rows={5} style={{ fontSize: 15 }} value={p.body} onChange={(e) => updatePost(p.id, { body: e.target.value })} /></div>
+            <textarea id="body" className="input" rows={5} style={{ fontSize: 15 }} value={p.body} onChange={(e) => editPost(p.id, { body: e.target.value })} onBlur={blur} disabled={p.status === 'posted'} /></div>
           <div><label className="lbl" htmlFor="tags">Hashtags</label>
-            <input id="tags" className="input" style={{ fontSize: 14, color: 'var(--accent-text)' }} value={p.tags} onChange={(e) => updatePost(p.id, { tags: e.target.value })} /></div>
+            <input id="tags" className="input" style={{ fontSize: 14, color: 'var(--accent-text)' }} value={p.tags} onChange={(e) => editPost(p.id, { tags: e.target.value })} onBlur={blur} disabled={p.status === 'posted'} /></div>
           <div className="row wrap g8"><span className="muted" style={{ fontSize: 13 }}>Rewrite it:</span>
             {['Shorter', 'Warmer', 'More direct', 'Add a story'].map((t) => <button key={t} className="chip" style={{ minHeight: 36, fontSize: 13 }} disabled title="Needs the backend">{t}</button>)}
           </div>
