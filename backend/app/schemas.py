@@ -1,10 +1,20 @@
 from datetime import datetime
+from zoneinfo import available_timezones
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 Platform = Literal["instagram", "x", "threads", "linkedin"]
+
+
+def _tz(v: str) -> str:
+    if v not in available_timezones():
+        raise ValueError("unknown IANA timezone, e.g. Asia/Karachi")
+    return v
+
+
+Timezone = Annotated[str, AfterValidator(_tz)]
 Slot = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
@@ -25,7 +35,7 @@ class SettingsOut(Schema):
 
 
 class SettingsPatch(Schema):
-    timezone: str | None = None
+    timezone: Timezone | None = None
     automation_on: bool | None = None
     gen_day: int | None = Field(None, ge=0, le=6)
     gen_hour: int | None = Field(None, ge=0, le=23)

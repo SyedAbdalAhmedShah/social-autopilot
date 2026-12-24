@@ -57,3 +57,54 @@ def test_settings_and_accounts(client):
     accts = client.get("/api/accounts").json()
     assert [a["platform"] for a in accts] == ["instagram", "x", "threads", "linkedin"]
     assert not any(a["connected"] for a in accts)
+
+
+# ---- generation (fake drafter: tests never call the real Claude API) ----
+from datetime import date, datetime, timezone
+
+from app.drafting import Draft, DraftingError, build_prompt, next_week_slots
+from app.routes import get_drafter
+
+
+def fake_drafter(calls):
+    def drafter(entries, count, tone):
+        calls.append(entries)
+        return [Draft(project="App", hook=f"Hook {i}", body="Body", hashtags=["#flutter", " ", "dev"], image_prompt="laptop")
+                for i in range(count + 3)]  # more than asked: endpoint must cap
+    return drafter
+
+
+def test_generate(client):
+    calls = []
+    app.dependency_overrides[get_drafter] = lambda: fake_drafter(calls)
+    assert client.post("/api/generate").status_code == 400  # empty work log
+    client.post("/api/entries", json={"text": "Fixed Acme's checkout", "isPrivate": True})
+    client.patch("/api/settings", json={"postsPerWeek": 4, "slots": ["09:00", "17:00"], "timezone": "Asia/Karachi"})
+    r = client.post("/api/generate")
+    assert r.status_code == 201, r.text
+    posts = r.json()
+    assert len(posts) == 4 and calls[0] == [("Fixed Acme's checkout", True)]
+    assert posts[0]["hashtags"] == ["flutter", "dev"] and posts[0]["status"] == "draft"
+    first = datetime.fromisoformat(posts[0]["scheduledAt"].replace("Z", "+00:00"))
+    assert first.hour == 4 and first.minute == 0  # 09:00 Karachi (UTC+5) == 04:00 UTC
+    assert client.post("/api/generate").status_code == 409  # same week twice
+    assert len(calls) == 1  # and Claude was not called again
+
+
+def test_generate_drafting_failure(client):
+    def broken(entries, count, tone):
+        raise DraftingError("Claude API key missing or invalid")
+    app.dependency_overrides[get_drafter] = lambda: broken
+    client.post("/api/entries", json={"text": "Shipped dark mode"})
+    r = client.post("/api/generate")
+    assert r.status_code == 502 and "key" in r.json()["detail"]
+    assert client.patch("/api/settings", json={"timezone": "Mars/Base"}).status_code == 422
+
+
+def test_slots_and_prompt():
+    # Thursday 2026-12-24 -> next Monday 2026-12-28; 3 posts over 2 daily slots
+    t = next_week_slots("UTC", ["09:00", "17:00"], 3, today=date(2026, 12, 24))
+    assert [x.isoformat() for x in t] == ["2026-12-28T09:00:00+00:00", "2026-12-28T17:00:00+00:00", "2026-12-29T09:00:00+00:00"]
+    assert next_week_slots("UTC", ["09:00"], 1, today=date(2026, 12, 28))[0].day == 4  # on a Monday: the following one
+    p = build_prompt([("Acme checkout", True), ("Dark mode", False)], 2, "calm")
+    assert "- [private] Acme checkout" in p and "- Dark mode" in p and "exactly 2" in p

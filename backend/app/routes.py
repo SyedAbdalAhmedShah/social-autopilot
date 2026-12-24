@@ -1,9 +1,12 @@
+from datetime import timedelta
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .db import get_db
-from .models import PLATFORMS, Post, SocialAccount, WorkEntry, Workspace
+from .drafting import DraftingError, draft_with_claude, next_week_slots
+from .models import PLATFORMS, Post, SocialAccount, WorkEntry, Workspace, now
 from .schemas import AccountOut, EntryIn, EntryOut, PostOut, PostPatch, SettingsOut, SettingsPatch
 
 router = APIRouter(prefix="/api")
@@ -81,6 +84,34 @@ def patch_post(id: int, patch: PostPatch, ws: Workspace = Depends(current_worksp
 def delete_post(id: int, ws: Workspace = Depends(current_workspace), db: Session = Depends(get_db)):
     db.delete(owned(db, Post, id, ws))
     db.commit()
+
+
+def get_drafter():
+    return draft_with_claude  # overridden in tests so they never call the real API
+
+
+@router.post("/generate", response_model=list[PostOut], status_code=201)
+def generate(ws: Workspace = Depends(current_workspace), db: Session = Depends(get_db), drafter=Depends(get_drafter)):
+    since = now() - timedelta(days=8)
+    entries = db.scalars(select(WorkEntry).where(WorkEntry.workspace_id == ws.id, WorkEntry.created_at >= since)
+                         .order_by(WorkEntry.created_at)).all()
+    if not entries:
+        raise HTTPException(400, "no work log entries in the last week")
+    times = next_week_slots(ws.timezone, ws.slots, ws.posts_per_week)
+    # one generation per week: a double click must not pay for (and queue) a second batch
+    if db.scalar(select(Post.id).where(Post.workspace_id == ws.id, Post.scheduled_at >= times[0],
+                                       Post.scheduled_at < times[0] + timedelta(days=7)).limit(1)):
+        raise HTTPException(409, "next week already has posts; delete them to regenerate")
+    try:
+        drafts = drafter([(e.text, e.is_private) for e in entries], ws.posts_per_week, ws.tone)
+    except DraftingError as e:
+        raise HTTPException(502, str(e))
+    posts = [Post(workspace_id=ws.id, scheduled_at=t, project=d.project[:120], hook=d.hook, body=d.body,
+                  hashtags=[h.lstrip("#").strip() for h in d.hashtags if h.strip("# ")], image_prompt=d.image_prompt)
+             for d, t in zip(drafts, times)]
+    db.add_all(posts)
+    db.commit()
+    return posts
 
 
 def _transition(db: Session, post: Post, allowed: set[str], to: str) -> Post:
