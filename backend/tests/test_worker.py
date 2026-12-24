@@ -42,7 +42,7 @@ def test_crypto_roundtrip():
 
 def test_publishes_due_post_once(db):
     calls = []
-    pub = {"threads": lambda post, token, uid: calls.append((post.hook, token, uid)) or "t-1"}
+    pub = {"threads": lambda post, acct: calls.append((post.hook, decrypt(acct.access_token_enc), acct.external_id)) or "t-1"}
     assert publish_due(db, publishers=pub) == 1
     assert publish_due(db, publishers=pub) == 0  # second tick sends nothing
     assert calls == [("H", "tok", "u1")]  # only the due, approved post; token decrypted
@@ -113,3 +113,36 @@ def test_reapprove_failed_post_retries(db):
     db.expire_all()
     assert publish_due(db, publishers={"threads": lambda *a: "ok"}) == 1
     assert db.scalar(select(Post).where(Post.hook == "H")).status == "posted"
+
+
+def test_x_refreshes_and_posts(monkeypatch):
+    from app.publishers import x
+    monkeypatch.setenv("X_CLIENT_ID", "cid")
+    monkeypatch.setenv("X_CLIENT_SECRET", "sec")
+    seen = []
+
+    def handler(req: httpx.Request):
+        seen.append((req.url.path, req.headers.get("authorization", ""), req.content.decode()))
+        if req.url.path == "/2/oauth2/token":
+            return httpx.Response(200, json={"access_token": "new-acc", "refresh_token": "new-ref", "expires_in": 7200})
+        return httpx.Response(201, json={"data": {"id": "x9"}})
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    acct = SocialAccount(platform="x", external_id="u", access_token_enc=encrypt("old-acc"),
+                         refresh_token_enc=encrypt("old-ref"), expires_at=now() - timedelta(minutes=1))
+    assert x(Post(hook="H" * 300, body="", hashtags=[]), acct, client) == "x9"
+    (p1, a1, f1), (p2, a2, b2) = seen
+    assert p1 == "/2/oauth2/token" and a1.startswith("Basic ") and "refresh_token=old-ref" in f1
+    assert p2 == "/2/tweets" and a2 == "Bearer new-acc" and len(__import__("json").loads(b2)["text"]) == 280
+    assert decrypt(acct.refresh_token_enc) == "new-ref"  # rotated token kept
+
+    seen.clear()  # still fresh: no refresh call
+    assert x(Post(hook="H", body="", hashtags=[]), acct, client) == "x9"
+    assert [s[0] for s in seen] == ["/2/tweets"] and seen[0][1] == "Bearer new-acc"
+
+
+def test_pkce():
+    import hashlib
+    from app.connect import pkce
+    v, c = pkce()
+    assert 43 <= len(v) <= 128 and "=" not in c
+    assert base64.urlsafe_b64decode(c + "=") == hashlib.sha256(v.encode()).digest()

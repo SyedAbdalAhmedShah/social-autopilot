@@ -15,7 +15,6 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .crypto import decrypt
 from .db import SessionLocal
 from .models import Post, PostDelivery, SocialAccount, now
 from .publishers import PUBLISHERS
@@ -74,7 +73,7 @@ def publish_due(db: Session, at: datetime | None = None, publishers=PUBLISHERS) 
                 continue
             acct = accounts[platform]
             try:
-                d.external_id = publishers[platform](post, decrypt(acct.access_token_enc), acct.external_id)
+                d.external_id = publishers[platform](post, acct)
                 d.status, d.error = "posted", None
                 sent += 1
                 log.info("post %s -> %s (%s)", post.id, platform, d.external_id)
