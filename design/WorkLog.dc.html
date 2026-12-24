@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Work log</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a:hover{filter:brightness(1.12)}
+:root{color-scheme:dark}
+button,input,textarea,select{color:#F3F2F8}
+input::placeholder,textarea::placeholder{color:#8F8CA6}
+select option{background:#14131D;color:#F3F2F8}
+</style>
+</helmet>
+<div style="min-height:900px;background:#0B0A12;color:#F3F2F8;font-family:Inter,system-ui,sans-serif">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;padding:14px 40px;background:#14131D;border-bottom:1px solid #2A2838">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6C4DFF,#B58CFF);display:inline-block"></span><span style="font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px;letter-spacing:-0.01em">Sunday</span></div>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto">
+<a href="Main.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">This week</a>
+<a href="WorkLog.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:600;text-decoration:none;background:#25203F;color:#B7A6FF">Work log</a>
+<a href="Posts.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Review <span style="margin-left:6px;padding:1px 7px;border-radius:99px;background:#6F4FF5;color:#FFFFFF;font-size:12px">9</span></a>
+<a href="Queue.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Calendar</a>
+<a href="Automation.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Settings</a>
+</nav>
+<div style="display:flex;align-items:center;gap:12px"><span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#CFCDE0"><span style="width:8px;height:8px;border-radius:50%;background:#4A4666;display:inline-block"></span>Autopilot paused</span><span style="width:34px;height:34px;border-radius:50%;background:#25203F;color:#B7A6FF;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center">S</span></div>
+</header>
+<main style="max-width:1200px;margin:0 auto;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;gap:28px">
+<header style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:40px;line-height:1.1;letter-spacing:-0.02em">What did you work on?</h1>
+<p style="margin:0;font-size:16px;color:#CFCDE0;max-width:560px;line-height:1.55">Write it the way you'd tell a friend. A few lines a day is plenty. We handle the wording.</p>
+</header>
+<div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+<section style="flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<div style="background:#14131D;border:1px solid #2A2838;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(0,0,0,0.35)">
+<label for="entry" style="font-size:14px;font-weight:600">Today's entry</label>
+<textarea id="entry" rows="5" placeholder="I shipped dark mode for my habit tracker, and fixed a checkout bug for a client's store…" style="width:100%;box-sizing:border-box;resize:vertical;border:1px solid #3A3750;border-radius:16px;padding:16px;font:inherit;font-size:16px;line-height:1.5;color:#F3F2F8;background:#0F0E17"></textarea>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="font-size:13px;color:#A8A6BC">Need a nudge?</span>
+<span style="padding:7px 14px;border-radius:99px;background:#1E1A36;color:#B7A6FF;font-size:13px;font-weight:500">I shipped…</span>
+<span style="padding:7px 14px;border-radius:99px;background:#1E1A36;color:#B7A6FF;font-size:13px;font-weight:500">I fixed…</span>
+<span style="padding:7px 14px;border-radius:99px;background:#1E1A36;color:#B7A6FF;font-size:13px;font-weight:500">I learned…</span>
+<span style="padding:7px 14px;border-radius:99px;background:#1E1A36;color:#B7A6FF;font-size:13px;font-weight:500">A client said…</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #262436;padding-top:16px">
+<label style="display:flex;align-items:center;gap:10px;font-size:14px;color:#CFCDE0"><input type="checkbox" checked style="width:18px;height:18px"> Keep client names private</label>
+<div style="display:flex;gap:10px">
+<button style="min-height:46px;padding:0 18px;border-radius:14px;border:1px solid #3A3750;background:#14131D;font:inherit;font-size:15px;font-weight:500">Import from GitHub</button>
+<button style="min-height:46px;padding:0 24px;border-radius:14px;border:0;background:#6F4FF5;color:#FFFFFF;font:inherit;font-size:15px;font-weight:600">Save entry</button>
+</div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:18px">This week so far</h2>
+<sc-for list="{{entries}}" as="e" hint-placeholder-count="4">
+<div style="display:flex;gap:16px;align-items:flex-start">
+<span style="flex:0 0 48px;font-size:13px;font-weight:600;color:#A8A6BC;padding-top:16px">{{e.day}}</span>
+<div style="flex:1;background:#14131D;border:1px solid #2A2838;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:15px;line-height:1.5">{{e.text}}</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:{{e.bg}};color:{{e.fg}}">{{e.tag}}</span>
+<span style="font-size:12px;color:#A8A6BC">{{e.posts}}</span>
+<span style="flex:1"></span>
+<button style="border:0;background:none;color:#B7A6FF;font:inherit;font-size:13px;font-weight:500;min-height:32px">Edit</button>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+<aside style="flex:1 1 300px;max-width:380px;min-width:260px;display:flex;flex-direction:column;gap:16px">
+<div style="background:linear-gradient(160deg,#6F4FF5,#7B5CFF);color:#FFFFFF;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;font-weight:600;letter-spacing:0.1em;color:#E3DCFF">WHAT HAPPENS NEXT</span>
+<span style="font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:600;line-height:1.2">Sunday at 6:00 PM, we write your week.</span>
+<span style="font-size:14px;line-height:1.5;color:#EEE9FF">Each post gets a hook, a short story, hashtags and an image. Nothing is posted until you approve it.</span>
+</div>
+<div style="background:#14131D;border:1px solid #2A2838;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:16px">Where we look for your work</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;font-size:14px"><span>Your notes</span><span style="color:#74E6AE;font-weight:600">On</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;font-size:14px"><span>GitHub commits</span><span style="color:#74E6AE;font-weight:600">3 repos</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;font-size:14px"><span>Upwork contracts</span><span style="color:#A8A6BC">Off · Turn on</span></div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const pub = { tag: 'Public project', bg: '#11301F', fg: '#74E6AE' };
+const priv = { tag: 'Client name hidden', bg: '#232131', fg: '#CFCDE0' };
+return { entries: [
+{ day: 'Mon', text: 'Shipped dark mode for my habit tracker app.', posts: '2 posts planned', ...pub },
+{ day: 'Tue', text: 'Fixed a checkout bug for an online store. Rounding error in the cart total.', posts: '2 posts planned', ...priv },
+{ day: 'Thu', text: 'Built a Flutter chat screen with push notifications.', posts: '3 posts planned', ...pub },
+{ day: 'Fri', text: 'Delivered the dashboard milestone and the client approved it.', posts: '2 posts planned', ...priv }
+] };
+}
+}
+</script>
+</body>
+</html>

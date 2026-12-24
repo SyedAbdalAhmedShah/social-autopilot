@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign up and set up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a:hover{filter:brightness(1.12)}
+:root{color-scheme:dark}
+button,input,textarea,select{color:#F3F2F8}
+input::placeholder{color:#8F8CA6}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:900px;background:#0B0A12;color:#F3F2F8;font-family:Inter,system-ui,sans-serif">
+<aside style="flex:1 1 420px;box-sizing:border-box;padding:48px;display:flex;flex-direction:column;justify-content:space-between;gap:32px;background:radial-gradient(circle at 20% 10%,#3A2A9A 0%,#1A1440 45%,#0B0A12 100%)">
+<a href="Landing.dc.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#F3F2F8"><span style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6C4DFF,#B58CFF);display:inline-block"></span><span style="font-family:Fraunces,Georgia,serif;font-weight:600;font-size:21px">Sunday</span></a>
+<div style="display:flex;flex-direction:column;gap:16px">
+<h1 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:48px;line-height:1.08;letter-spacing:-0.02em">{{side.title}}</h1>
+<p style="margin:0;font-size:17px;line-height:1.6;color:#D6D1F5;max-width:420px">{{side.body}}</p>
+</div>
+<span style="font-size:14px;color:#B9B2E6">Takes about 2 minutes. You can change everything later.</span>
+</aside>
+<main style="flex:1 1 480px;box-sizing:border-box;padding:48px 40px;display:flex;align-items:center;justify-content:center">
+<div style="width:100%;max-width:480px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:13px;font-weight:600;color:#A8A6BC">Step {{step}} of 4</span>
+<div style="display:flex;gap:6px"><sc-for list="{{bars}}" as="b" hint-placeholder-count="4"><span style="flex:1;height:6px;border-radius:99px;background:{{b.bg}}"></span></sc-for></div>
+</div>
+<sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:18px">
+<h2 style="margin:0;font-size:28px;font-family:Fraunces,Georgia,serif;font-weight:600">Create your account</h2>
+<button style="min-height:52px;border-radius:14px;border:1px solid #3A3750;background:#14131D;font:inherit;font-size:16px;font-weight:500">Continue with Google</button>
+<span style="text-align:center;font-size:13px;color:#8F8CA6">or use your email</span>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="em" style="font-size:14px;font-weight:600">Email</label><input id="em" type="email" placeholder="you@example.com" style="border:1px solid #3A3750;border-radius:14px;padding:14px 16px;font:inherit;font-size:16px;background:#0F0E17"></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="pw" style="font-size:14px;font-weight:600">Password</label><input id="pw" type="password" placeholder="At least 8 characters" style="border:1px solid #3A3750;border-radius:14px;padding:14px 16px;font:inherit;font-size:16px;background:#0F0E17"></div>
+</div>
+</sc-if>
+<sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:28px;font-family:Fraunces,Georgia,serif;font-weight:600">Where do you post?</h2>
+<p style="margin:0;font-size:15px;color:#CFCDE0;line-height:1.55">Connect at least one. We only post what you approve.</p>
+<sc-for list="{{accounts}}" as="a" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:#14131D;border:1px solid {{a.line}}">
+<span style="width:42px;height:42px;border-radius:12px;background:{{a.tile}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700">{{a.mark}}</span>
+<span style="flex:1;font-size:16px;font-weight:600">{{a.name}}</span>
+<button onClick="{{a.toggle}}" style="min-height:40px;padding:0 16px;border-radius:12px;border:{{a.btnBorder}};background:{{a.btnBg}};font:inherit;font-size:14px;font-weight:600;color:{{a.btnFg}}">{{a.cta}}</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px">
+<h2 style="margin:0;font-size:28px;font-family:Fraunces,Georgia,serif;font-weight:600">How should your posts sound?</h2>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="job" style="font-size:14px;font-weight:600">What do you do?</label><input id="job" value="Freelance mobile developer" style="border:1px solid #3A3750;border-radius:14px;padding:14px 16px;font:inherit;font-size:16px;background:#0F0E17"></div>
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:14px;font-weight:600">Your voice</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{voices}}" as="v" hint-placeholder-count="4"><button onClick="{{v.pick}}" style="min-height:44px;padding:0 18px;border-radius:99px;font:inherit;font-size:15px;font-weight:600;border:{{v.border}};background:{{v.bg}};color:{{v.fg}}">{{v.name}}</button></sc-for></div></div>
+<label style="display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;background:#0F2A1C;border:1px solid #1F4D35"><input type="checkbox" checked style="width:18px;height:18px;margin-top:2px"><span style="font-size:14px;line-height:1.5;color:#9FDDBB">Keep client names private unless I mark a project as public.</span></label>
+</div>
+</sc-if>
+<sc-if value="{{s4}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:28px;font-family:Fraunces,Georgia,serif;font-weight:600">Here's a taste of your week</h2>
+<p style="margin:0;font-size:15px;color:#CFCDE0;line-height:1.55">We wrote three sample posts in your voice. Your real ones come from your work log.</p>
+<sc-for list="{{samples}}" as="p" hint-placeholder-count="3">
+<div style="padding:16px;border-radius:16px;background:#14131D;border:1px solid #2A2838;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;color:#A8A6BC">{{p.when}}</span><span style="font-size:16px;font-weight:600;line-height:1.35">{{p.hook}}</span><span style="font-size:14px;color:#CFCDE0;line-height:1.5">{{p.body}}</span></div>
+</sc-for>
+</div>
+</sc-if>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+<button onClick="{{back}}" style="min-height:50px;padding:0 20px;border-radius:14px;border:1px solid #3A3750;background:transparent;font:inherit;font-size:15px;opacity:{{backOpacity}}">Back</button>
+<button onClick="{{next}}" style="min-height:50px;padding:0 30px;border-radius:14px;border:0;background:#6F4FF5;color:#FFFFFF;font:inherit;font-size:16px;font-weight:600;box-shadow:0 8px 24px rgba(111,79,245,0.4)">{{nextLabel}}</button>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+state = { step: 1, on: {}, voice: 'Confident' };
+renderVals() {
+const s = this.state;
+const T = [
+['Let\u2019s set up your first week.', 'A few quick questions, then Sunday drafts your first batch of posts.'],
+['Connect where you post.', 'One click per platform. You can add the rest whenever you like.'],
+['Make it sound like you.', 'Pick a voice. Every post is written to match it.'],
+['You\u2019re ready.', 'Add your first work log entry and your week starts writing itself.']];
+const acc = [['Instagram','IG','linear-gradient(135deg,#7A2E5C,#E0568F)'],['X','X','#2A2838'],['Threads','Th','#3A3750'],['LinkedIn','in','#1F5FA8']];
+const accounts = acc.map(([name, mark, tile]) => { const on = !!s.on[name]; return { name, mark, tile, line: on ? '#2F8F63' : '#2A2838', cta: on ? 'Connected' : 'Connect', btnBg: on ? '#11301F' : '#6F4FF5', btnFg: on ? '#74E6AE' : '#FFFFFF', btnBorder: '0', toggle: () => this.setState((st) => ({ on: { ...st.on, [name]: !st.on[name] } })) }; });
+const voices = ['Confident','Friendly','Technical','Playful'].map((name) => ({ name, bg: s.voice === name ? '#25203F' : 'transparent', fg: s.voice === name ? '#B7A6FF' : '#CFCDE0', border: s.voice === name ? '1.5px solid #6F4FF5' : '1.5px solid #3A3750', pick: () => this.setState({ voice: name }) }));
+return {
+step: s.step, s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4,
+side: { title: T[s.step - 1][0], body: T[s.step - 1][1] },
+bars: [1,2,3,4].map((n) => ({ bg: n <= s.step ? '#6F4FF5' : '#2A2838' })),
+accounts, voices,
+samples: [
+{ when: 'Mon 9:00 AM', hook: 'I shipped dark mode in one evening.', body: 'Set up design tokens first and the rest is easy.' },
+{ when: 'Tue 5:00 PM', hook: 'A tiny bug cost a store real sales.', body: 'Small bugs, big money. Here\u2019s how I found it.' },
+{ when: 'Thu 9:00 AM', hook: 'Push notifications are harder than chat.', body: 'What finally worked after three failed attempts.' }],
+back: () => this.setState((st) => ({ step: Math.max(1, st.step - 1) })),
+next: () => this.setState((st) => ({ step: Math.min(4, st.step + 1) })),
+backOpacity: s.step === 1 ? 0.4 : 1,
+nextLabel: s.step === 1 ? 'Create account' : s.step === 4 ? 'Go to my week' : 'Continue'
+};
+}
+}
+</script>
+</body>
+</html>

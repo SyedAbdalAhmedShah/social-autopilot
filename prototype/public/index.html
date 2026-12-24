@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Social Autopilot</title>
+<style>
+:root{--bg:#0f1020;--card:#1a1b30;--line:#2c2e4d;--tx:#e8e8f5;--mut:#9a9cc0;--ac:#8b5cf6;--ok:#34d399;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif}
+header{display:flex;gap:8px;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font-size:18px;margin:0 20px 0 0}
+nav button{background:none;border:0;color:var(--mut);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:15px}
+nav button.on{background:var(--card);color:var(--tx)}
+main{max-width:1100px;margin:0 auto;padding:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+textarea,input{width:100%;background:#12132a;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+textarea{resize:vertical}label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
+button.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+button.g{background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.pill{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}h2{margin:0 0 14px}img.prev{width:100%;border-radius:8px;margin-top:8px}
+.log div{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.chk label{display:inline-flex;gap:4px;margin:6px 10px 0 0;color:var(--tx);font-size:13px}.chk input{width:auto}
+</style></head><body>
+<header><h1>⚡ Social Autopilot</h1><nav id="nav"></nav><span class="sp"></span><span id="auto" class="pill"></span></header>
+<main id="main"></main>
+<script>
+const $=(s)=>document.querySelector(s);let S=null,tab='posts';
+const api=(u,m='GET',b)=>fetch(u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+const PL=['instagram','x','threads','linkedin'];
+async function load(){S=await api('/api/state');render()}
+function render(){
+  const cnt=(s)=>S.posts.filter(p=>p.status===s).length;
+  $('#nav').innerHTML=[['worklog','1 · Work log'],['posts',`2 · Posts (${cnt('draft')})`],['queue',`3 · Queue (${cnt('queued')})`],['auto','4 · Automation']]
+   .map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('');
+  $('#auto').textContent=S.settings.automationOn?'● Automation ON':'○ Automation OFF';$('#auto').className='pill '+(S.settings.automationOn?'ok':'');
+  ({worklog,posts,queue,auto})[tab]();
+}
+function worklog(){ $('#main').innerHTML=`<h2>What I did this week</h2>
+ <div class="card"><textarea id="nt" rows="4" placeholder="e.g. Shipped dark mode for my habit-tracker app. Fixed checkout bug for a client's store (don't name them)."></textarea>
+ <div class="row" style="margin-top:8px"><button class="b" onclick="addNote()">Add entry</button><span class="sp"></span>
+ <button class="g" onclick="gen()">Generate next week's posts now</button></div></div><br>
+ ${S.notes.map(n=>`<div class="card row" style="margin-bottom:8px"><span class="pill">${new Date(n.at).toLocaleDateString()}</span><span class="sp">${esc(n.text)}</span><button class="g" onclick="api('/api/notes/${n.id}','DELETE').then(load)">✕</button></div>`).join('')}`}
+const esc=(s)=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function addNote(){const t=$('#nt').value;if(!t.trim())return;await api('/api/notes','POST',{text:t});load()}
+async function gen(){document.activeElement.textContent='Generating…';const r=await api('/api/generate','POST');alert(r.created?`Created ${r.created} drafts`:'Nothing generated — see Automation log');tab='posts';load()}
+const local=(iso)=>{const d=new Date(iso);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+function postCard(p,mode){ const r=Object.entries(p.results||{}).map(([k,v])=>`<span class="pill ${v.ok?'ok':'bad'}">${k}${v.simulated?' (sim)':''}${v.ok?' ✓':' ✗'}</span>`).join(' ');
+ const ro=mode!=='draft';
+ return `<div class="card" id="c${p.id}"><div class="row"><span class="pill">${p.status}</span><span class="pill">${esc(p.project)}</span>${r}</div>
+ <label>Hook (first line)</label><input ${ro?'':''} id="h${p.id}" value="${esc(p.hook)}">
+ <label>Description</label><textarea id="d${p.id}" rows="5">${esc(p.description)}</textarea>
+ <label>Hashtags (space separated)</label><input id="t${p.id}" value="${esc(p.hashtags.join(' '))}">
+ <label>Image URL (blank = auto card; Instagram needs a public https URL)</label><input id="i${p.id}" value="${esc(p.imageUrl)}" placeholder="${esc(p.imagePrompt)}">
+ <img class="prev" src="${p.imageUrl||'/card/'+p.id+'.svg'}">
+ <label>Publish at</label><input type="datetime-local" id="w${p.id}" value="${local(p.scheduledAt)}">
+ <div class="chk">${PL.map(x=>`<label><input type="checkbox" id="p${p.id}${x}" ${p.platforms.includes(x)?'checked':''}>${x}</label>`).join('')}</div>
+ <div class="row" style="margin-top:10px"><button class="g" onclick="saveP('${p.id}')">Save</button><span class="sp"></span>
+ ${mode==='draft'?`<button class="g" onclick="del('${p.id}')">Delete</button><button class="b" onclick="act('${p.id}','approve')">Approve → Queue</button>`:''}
+ ${mode==='queue'?`<button class="g" onclick="act('${p.id}','unapprove')">Back to drafts</button>`:''}
+ ${p.status==='failed'?`<button class="b" onclick="act('${p.id}','retry')">Retry</button>`:''}</div></div>`}
+async function saveP(id){await api('/api/posts/'+id,'PUT',{hook:$('#h'+id).value,description:$('#d'+id).value,
+ hashtags:$('#t'+id).value.split(/[\s,]+/).filter(Boolean).map(x=>x.replace(/^#/,'')),imageUrl:$('#i'+id).value.trim(),
+ scheduledAt:new Date($('#w'+id).value).toISOString(),platforms:PL.filter(x=>$(`#p${id}${x}`).checked)});load()}
+async function act(id,a){await saveP(id);await api(`/api/posts/${id}/${a}`,'POST');load()}
+async function del(id){if(confirm('Delete this draft?')){await api('/api/posts/'+id,'DELETE');load()}}
+function posts(){const d=S.posts.filter(p=>p.status==='draft').sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt));
+ $('#main').innerHTML=`<h2>Next week's drafts</h2><p style="color:var(--mut)">Edit anything, then approve. Approved posts move to the Queue.</p>`+(d.length?`<div class="grid">${d.map(p=>postCard(p,'draft')).join('')}</div>`:'<div class="card">No drafts yet. Add work log entries and generate (or wait for Sunday).</div>')}
+function queue(){const q=S.posts.filter(p=>['queued','failed','posted'].includes(p.status)).sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt));
+ $('#main').innerHTML=`<h2>Scheduling queue</h2><p style="color:var(--mut)">Goes out automatically at the set time, one platform after another.</p>`+(q.length?`<div class="grid">${q.map(p=>postCard(p,p.status==='queued'?'queue':'done')).join('')}</div>`:'<div class="card">Queue is empty.</div>')}
+function auto(){const s=S.settings,c=S.connections;const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ $('#main').innerHTML=`<h2>Automation</h2><div class="grid">
+ <div class="card"><b>Master switch</b><p style="color:var(--mut)">When ON: every ${days[s.genDay]} after ${s.genHour}:00 it drafts next week's posts, and queued posts publish on time.</p>
+ <div class="row"><button class="b" onclick="set({automationOn:${!s.automationOn}})">${s.automationOn?'Turn OFF':'Turn ON'}</button><button class="g" onclick="api('/api/run-queue','POST').then(load)">Publish due posts now</button></div>
+ <label>Generate day</label><select id="gd" onchange="set({genDay:+this.value})" style="width:100%;padding:8px;background:#12132a;color:#fff;border:1px solid var(--line);border-radius:8px">${days.map((d,i)=>`<option value="${i}" ${i==s.genDay?'selected':''}>${d}</option>`).join('')}</select>
+ <label>Generate after hour (0-23)</label><input type="number" id="gh" value="${s.genHour}" onchange="set({genHour:+this.value})">
+ <label>Posts per week</label><input type="number" id="pp" value="${s.postsPerWeek}" onchange="set({postsPerWeek:+this.value})">
+ <label>Daily time slots (comma separated, 24h)</label><input id="sl" value="${s.slots.join(',')}" onchange="set({slots:this.value.split(',').map(x=>x.trim())})">
+ <label>Tone</label><input id="tn" value="${esc(s.tone)}" onchange="set({tone:this.value})">
+ <label>GitHub repos to include (owner/repo, comma separated)</label><input id="gr" value="${esc(s.githubRepos)}" onchange="set({githubRepos:this.value})"></div>
+ <div class="card"><b>Connections</b><p style="color:var(--mut)">Set as environment variables (see .env.example). Platforms without credentials run in <i>simulated</i> mode — nothing is posted.</p>
+ ${Object.entries({anthropic:'Claude (writes the drafts)',github:'GitHub (reads commits)',instagram:'Instagram',x:'X',threads:'Threads',linkedin:'LinkedIn'}).map(([k,l])=>`<div class="row" style="padding:6px 0"><span class="sp">${l}</span><span class="${c[k]?'ok':'bad'}">${c[k]?'● connected':'○ not set'}</span></div>`).join('')}</div>
+ <div class="card" style="grid-column:1/-1"><b>Activity log</b><div class="log">${S.log.map(l=>`<div class="${l.level==='error'?'bad':''}">${new Date(l.at).toLocaleString()} — ${esc(l.msg)}</div>`).join('')||'<div>Nothing yet.</div>'}</div></div></div>`}
+async function set(o){await api('/api/settings','POST',o);load()}
+load();
+</script></body></html>

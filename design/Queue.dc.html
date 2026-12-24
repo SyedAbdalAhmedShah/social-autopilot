@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a:hover{filter:brightness(1.12)}
+:root{color-scheme:dark}
+button,input,textarea,select{color:#F3F2F8}
+input::placeholder,textarea::placeholder{color:#8F8CA6}
+select option{background:#14131D;color:#F3F2F8}
+</style>
+</helmet>
+<div style="min-height:900px;background:#0B0A12;color:#F3F2F8;font-family:Inter,system-ui,sans-serif">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;padding:14px 40px;background:#14131D;border-bottom:1px solid #2A2838">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6C4DFF,#B58CFF);display:inline-block"></span><span style="font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px;letter-spacing:-0.01em">Sunday</span></div>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto">
+<a href="Main.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">This week</a>
+<a href="WorkLog.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Work log</a>
+<a href="Posts.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Review <span style="margin-left:6px;padding:1px 7px;border-radius:99px;background:#6F4FF5;color:#FFFFFF;font-size:12px">9</span></a>
+<a href="Queue.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:600;text-decoration:none;background:#25203F;color:#B7A6FF">Calendar</a>
+<a href="Automation.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Settings</a>
+</nav>
+<div style="display:flex;align-items:center;gap:12px"><span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#CFCDE0"><span style="width:8px;height:8px;border-radius:50%;background:#4A4666;display:inline-block"></span>Autopilot paused</span><span style="width:34px;height:34px;border-radius:50%;background:#25203F;color:#B7A6FF;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center">S</span></div>
+</header>
+<main style="max-width:1360px;margin:0 auto;box-sizing:border-box;padding:32px 40px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:36px;line-height:1.1;letter-spacing:-0.02em">Dec 21 to 27</h1>
+<span style="font-size:15px;color:#CFCDE0">Approved posts go out on time, one platform after another.</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<span style="padding:7px 14px;border-radius:99px;background:#25203F;color:#B7A6FF;font-size:13px;font-weight:600">3 scheduled</span>
+<span style="padding:7px 14px;border-radius:99px;background:#33270C;color:#F5C451;font-size:13px;font-weight:600">9 need review</span>
+<a href="Posts.dc.html" style="display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:14px;background:#6F4FF5;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:600">Review now</a>
+</div>
+</div>
+<div style="overflow-x:auto;padding-bottom:4px">
+<div style="min-width:1000px;display:grid;grid-template-columns:72px repeat(7,minmax(0,1fr));gap:12px">
+<div></div>
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+<div style="padding:4px 4px 8px;display:flex;flex-direction:column"><span style="font-size:12px;font-weight:600;letter-spacing:0.06em;color:#A8A6BC">{{d.name}}</span><span style="font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:600;line-height:1.1">{{d.date}}</span></div>
+</sc-for>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="2">
+<div style="display:contents">
+<div style="font-size:13px;font-weight:600;color:#A8A6BC;padding-top:14px">{{r.time}}</div>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="7">
+<div style="min-height:132px;border-radius:16px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;background:{{c.bg}};border:{{c.border}}">
+<span style="font-size:12px;font-weight:600;color:{{c.fg}}">{{c.status}}</span>
+<span style="font-size:13px;line-height:1.4;color:#F3F2F8">{{c.hook}}</span>
+<span style="font-size:11px;font-weight:600;color:#A8A6BC;margin-top:auto">{{c.where}}</span>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+<section style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:#14131D;border:1px solid #2A2838;border-radius:20px;padding:20px 24px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:600">Last week: 11 of 12 posted</span><span style="font-size:14px;color:#A8A6BC">1 post didn't reach LinkedIn. Your login expired, so reconnect and we'll retry it.</span></div>
+<div style="display:flex;gap:10px"><button style="min-height:44px;padding:0 18px;border-radius:14px;border:1px solid #3A3750;background:#14131D;font:inherit;font-size:14px">See details</button><button style="min-height:44px;padding:0 20px;border-radius:14px;border:0;background:#F3F2F8;color:#FFFFFF;font:inherit;font-size:14px;font-weight:600">Reconnect LinkedIn</button></div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const sch = { status: 'Scheduled', bg: '#1E1A36', fg: '#B7A6FF', border: '1px solid #3D3470' };
+const rev = { status: 'Needs review', bg: '#221A0A', fg: '#F5C451', border: '1px solid #4A3A12' };
+const open = { status: 'Open slot', bg: 'transparent', fg: '#A8A6BC', border: '1.5px dashed #4A4666', hook: '+ Add a post', where: '' };
+const A = 'IG · X · Threads · LinkedIn';
+const names = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
+const am = [
+{ ...sch, hook: 'I shipped dark mode in one evening.', where: A },
+{ ...rev, hook: 'Push notifications are harder than chat.', where: A },
+{ ...rev, hook: 'Three small habits beat one big goal.', where: A },
+{ ...sch, hook: 'What I learned from a 2 AM deploy.', where: 'X · LinkedIn' },
+{ ...open }, { ...open }, { ...open }];
+const pm = [
+{ ...rev, hook: 'A checkout bug cost one store real sales.', where: A },
+{ ...sch, hook: 'Milestone delivered, and the client is happy.', where: A },
+{ ...rev, hook: 'Typing indicators without the lag.', where: 'Threads · X' },
+{ ...rev, hook: 'Charts people actually read.', where: A },
+{ ...open }, { ...open }, { ...open }];
+return {
+days: names.map((n, i) => ({ name: n, date: String(21 + i) })),
+rows: [{ time: '9:00 AM', cells: am }, { time: '5:00 PM', cells: pm }]
+};
+}
+}
+</script>
+</body>
+</html>

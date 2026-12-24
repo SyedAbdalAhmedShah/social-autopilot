@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile: Review</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a:hover{filter:brightness(1.12)}
+:root{color-scheme:dark}
+button{color:#F3F2F8}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#0B0A12;color:#F3F2F8;font-family:Inter,system-ui,sans-serif;overflow:hidden">
+<header style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px">
+<a href="MobileHome.dc.html" style="color:#B7A6FF;text-decoration:none;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center">‹ This week</a>
+<span style="font-size:14px;font-weight:600">{{n}} of 12</span>
+</header>
+<div style="padding:0 20px"><div style="height:6px;border-radius:99px;background:#2A2838"><div style="width:{{pct}};height:6px;border-radius:99px;background:#6F4FF5"></div></div></div>
+<main style="flex:1;overflow:hidden;padding:16px 20px 0;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;gap:6px;padding:4px;border-radius:14px;background:#1B1A27">
+<button style="flex:1;min-height:40px;border:0;border-radius:10px;background:#2A2838;font:inherit;font-size:13px;font-weight:600">Instagram</button>
+<button style="flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:13px">X</button>
+<button style="flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:13px">Threads</button>
+<button style="flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:13px">LinkedIn</button>
+</div>
+<article style="background:#14131D;border:1px solid #2A2838;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,0.35)">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:600;color:#A8A6BC">Mon 5:00 PM · Client store</span><span style="font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:#33270C;color:#F5C451">Needs review</span></div>
+<div style="height:150px;border-radius:14px;background:linear-gradient(135deg,#0F5F73,#2BB3A3);display:flex;align-items:flex-end;padding:14px;box-sizing:border-box;color:#FFFFFF;font-weight:700;font-size:17px">Client store</div>
+<span style="font-size:18px;font-weight:600;line-height:1.3">A checkout bug cost one store real sales.</span>
+<span style="font-size:14px;line-height:1.55;color:#CFCDE0">Found a rounding error in the cart total. Fixed it, tested it and deployed the same day. Small bugs, big money.</span>
+<span style="font-size:13px;color:#B7A6FF">#ecommerce #debugging #freelance</span>
+<div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #262436;padding-top:10px"><span style="color:#A8A6BC">Looks good</span><span style="font-weight:600;color:#A8A6BC">214 / 2200</span></div>
+</article>
+<button style="min-height:48px;border-radius:14px;border:1px solid #3A3750;background:transparent;font:inherit;font-size:15px">Edit this post</button>
+</main>
+<div style="display:flex;gap:10px;padding:12px 20px;background:#0B0A12">
+<button style="flex:1;min-height:52px;border-radius:14px;border:1px solid #3A3750;background:#14131D;font:inherit;font-size:15px">Skip</button>
+<button style="flex:2;min-height:52px;border-radius:14px;border:0;background:#6F4FF5;color:#FFFFFF;font:inherit;font-size:16px;font-weight:600;box-shadow:0 8px 20px rgba(111,79,245,0.4)">Approve</button>
+</div>
+<nav aria-label="Tabs" style="display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px 22px;background:#14131D;border-top:1px solid #2A2838">
+<a href="MobileHome.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;text-decoration:none;color:#A8A6BC;font-size:12px"><span style="width:20px;height:4px"></span>This week</a>
+<a href="MobileHome.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;text-decoration:none;color:#A8A6BC;font-size:12px"><span style="width:20px;height:4px"></span>Log</a>
+<a href="MobileReview.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;text-decoration:none;color:#B7A6FF;font-size:12px;font-weight:600"><span style="width:20px;height:4px;border-radius:99px;background:#6F4FF5"></span>Review</a>
+<a href="MobileHome.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;text-decoration:none;color:#A8A6BC;font-size:12px"><span style="width:20px;height:4px"></span>Calendar</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { n: 4, pct: Math.round((3 / 12) * 100) + '%' };
+}
+}
+</script>
+</body>
+</html>

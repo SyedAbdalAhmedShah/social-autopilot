@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile: This week</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a:hover{filter:brightness(1.12)}
+:root{color-scheme:dark}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#0B0A12;color:#F3F2F8;font-family:Inter,system-ui,sans-serif;overflow:hidden">
+<header style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 8px">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#6C4DFF,#B58CFF);display:inline-block"></span><span style="font-family:Fraunces,Georgia,serif;font-weight:600;font-size:19px">Sunday</span></div>
+<span style="width:34px;height:34px;border-radius:50%;background:#25203F;color:#B7A6FF;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center">S</span>
+</header>
+<main style="flex:1;overflow:hidden;padding:12px 20px 0;display:flex;flex-direction:column;gap:18px">
+<section style="padding:24px;border-radius:24px;border:1px solid #33305A;background:linear-gradient(120deg,#16142A,#1F1A3D);display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 40px rgba(0,0,0,0.45)">
+<span style="font-size:11px;font-weight:600;letter-spacing:0.1em;color:#A8A6BC">SUNDAY, DEC 20</span>
+<h1 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height:1.1;letter-spacing:-0.02em">Your week is drafted.</h1>
+<span style="font-size:14px;line-height:1.5;color:#CFCDE0">12 posts are ready for Dec 21 to 27. About 10 minutes to approve them.</span>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:600">3 of 12 approved</span><span style="color:#A8A6BC">9 to go</span></div><div style="height:8px;border-radius:99px;background:#2A2838"><div style="width:25%;height:8px;border-radius:99px;background:#6F4FF5"></div></div></div>
+<a href="MobileReview.dc.html" style="display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:#6F4FF5;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:600;box-shadow:0 8px 20px rgba(111,79,245,0.4)">Start reviewing</a>
+</section>
+<section style="display:flex;flex-direction:column;gap:2px">
+<h2 style="margin:0 0 6px;font-size:17px">Going out next</h2>
+<sc-for list="{{upcoming}}" as="u" hint-placeholder-count="3">
+<div style="display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #262436">
+<div style="flex:0 0 64px;display:flex;flex-direction:column"><span style="font-size:13px;font-weight:600">{{u.day}}</span><span style="font-size:12px;color:#A8A6BC">{{u.time}}</span></div>
+<span style="flex:1;font-size:14px;line-height:1.4">{{u.hook}}</span>
+</div>
+</sc-for>
+</section>
+<div style="padding:14px 16px;border-radius:16px;background:#221A0A;border:1px solid #4A3A12;display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:600;color:#F5D98A">Connect Threads</span><span style="font-size:13px;color:#F5D98A;line-height:1.4">One more step before it can post for you.</span></div>
+</main>
+<nav aria-label="Tabs" style="display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px 22px;background:#14131D;border-top:1px solid #2A2838">
+<a href="MobileHome.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;text-decoration:none;color:#B7A6FF;font-size:12px;font-weight:600"><span style="width:20px;height:4px;border-radius:99px;background:#6F4FF5"></span>This week</a>
+<a href="MobileHome.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;text-decoration:none;color:#A8A6BC;font-size:12px"><span style="width:20px;height:4px"></span>Log</a>
+<a href="MobileReview.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;text-decoration:none;color:#A8A6BC;font-size:12px"><span style="width:20px;height:4px"></span>Review</a>
+<a href="MobileHome.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;text-decoration:none;color:#A8A6BC;font-size:12px"><span style="width:20px;height:4px"></span>Calendar</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { upcoming: [
+{ day: 'Mon', time: '9:00 AM', hook: 'I shipped dark mode in one evening.' },
+{ day: 'Tue', time: '5:00 PM', hook: 'Milestone delivered, and the client is happy.' },
+{ day: 'Thu', time: '9:00 AM', hook: 'What I learned from a 2 AM deploy.' }
+] };
+}
+}
+</script>
+</body>
+</html>

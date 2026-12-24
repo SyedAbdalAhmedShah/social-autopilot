@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>This week</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a:hover{filter:brightness(1.12)}
+:root{color-scheme:dark}
+button,input,textarea,select{color:#F3F2F8}
+input::placeholder,textarea::placeholder{color:#8F8CA6}
+select option{background:#14131D;color:#F3F2F8}
+</style>
+</helmet>
+<div style="min-height:900px;background:#0B0A12;color:#F3F2F8;font-family:Inter,system-ui,sans-serif">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;padding:14px 40px;background:#14131D;border-bottom:1px solid #2A2838">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6C4DFF,#B58CFF);display:inline-block"></span><span style="font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px;letter-spacing:-0.01em">Sunday</span></div>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto">
+<a href="Main.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:600;text-decoration:none;background:#25203F;color:#B7A6FF">This week</a>
+<a href="WorkLog.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Work log</a>
+<a href="Posts.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Review <span style="margin-left:6px;padding:1px 7px;border-radius:99px;background:#6F4FF5;color:#FFFFFF;font-size:12px">9</span></a>
+<a href="Queue.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Calendar</a>
+<a href="Automation.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Settings</a>
+</nav>
+<div style="display:flex;align-items:center;gap:12px"><span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#CFCDE0"><span style="width:8px;height:8px;border-radius:50%;background:#4A4666;display:inline-block"></span>Autopilot paused</span><span style="width:34px;height:34px;border-radius:50%;background:#25203F;color:#B7A6FF;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center">S</span></div>
+</header>
+<main style="max-width:1200px;margin:0 auto;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;gap:28px">
+<section style="display:flex;flex-wrap:wrap;gap:32px;padding:40px;border-radius:28px;border:1px solid #33305A;background:linear-gradient(120deg,#16142A 0%,#1F1A3D 100%);box-shadow:0 12px 40px rgba(0,0,0,0.45)">
+<div style="flex:1 1 440px;display:flex;flex-direction:column;gap:18px">
+<span style="font-size:12px;font-weight:600;letter-spacing:0.1em;color:#A8A6BC">SUNDAY, DEC 20</span>
+<h1 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:44px;line-height:1.1;letter-spacing:-0.02em;max-width:560px">Your week is drafted. Ten minutes to approve it.</h1>
+<p style="margin:0;font-size:16px;line-height:1.55;color:#CFCDE0;max-width:520px">We turned your work log into 12 posts for Dec 21 to 27. Review them, tweak what you like, and Sunday takes care of the rest.</p>
+<div style="display:flex;flex-direction:column;gap:8px;max-width:480px">
+<div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">3 of 12 approved</span><span style="color:#A8A6BC">9 to go</span></div>
+<div style="height:10px;border-radius:99px;background:#2A2838"><div style="width:25%;height:10px;border-radius:99px;background:#6F4FF5"></div></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:4px">
+<a href="Posts.dc.html" style="display:flex;align-items:center;min-height:48px;padding:0 26px;border-radius:14px;background:#6F4FF5;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:600;box-shadow:0 8px 20px rgba(111,79,245,0.4)">Start reviewing</a>
+<a href="WorkLog.dc.html" style="display:flex;align-items:center;min-height:48px;padding:0 22px;border-radius:14px;background:#14131D;border:1px solid #3A3750;color:#F3F2F8;text-decoration:none;font-size:16px;font-weight:500">Add to this week's log</a>
+</div>
+</div>
+<ol style="flex:0 1 360px;min-width:280px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;align-self:center">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+<li style="display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:{{s.bg}}">
+<span style="flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:{{s.dot}};color:{{s.dotFg}};border:{{s.ring}}">{{s.mark}}</span>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{s.title}}</span><span style="font-size:13px;color:#A8A6BC">{{s.note}}</span></div>
+</li>
+</sc-for>
+</ol>
+</section>
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+<sc-for list="{{stats}}" as="t" hint-placeholder-count="4">
+<div style="background:#14131D;border:1px solid #2A2838;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 2px rgba(0,0,0,0.3)">
+<span style="font-family:Fraunces,Georgia,serif;font-size:36px;font-weight:600;line-height:1">{{t.n}}</span>
+<span style="font-size:14px;color:#A8A6BC">{{t.label}}</span>
+</div>
+</sc-for>
+</section>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<section style="flex:2 1 460px;min-width:0;background:#14131D;border:1px solid #2A2838;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,0.3)">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:18px">Going out next</h2><a href="Queue.dc.html" style="font-size:14px;color:#B7A6FF;text-decoration:none;font-weight:500">Open calendar</a></div>
+<sc-for list="{{upcoming}}" as="u" hint-placeholder-count="3">
+<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:14px 0;border-top:1px solid #262436">
+<div style="flex:0 0 96px;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">{{u.day}}</span><span style="font-size:13px;color:#A8A6BC">{{u.time}}</span></div>
+<span style="flex:1 1 220px;font-size:15px;line-height:1.4">{{u.hook}}</span>
+<span style="font-size:12px;font-weight:600;color:#A8A6BC">{{u.where}}</span>
+</div>
+</sc-for>
+</section>
+<section style="flex:1 1 300px;min-width:0;background:#221A0A;border:1px solid #4A3A12;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:18px;color:#F5D98A">Needs your attention</h2>
+<sc-for list="{{alerts}}" as="a" hint-placeholder-count="2">
+<div style="background:#14131D;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:15px;font-weight:600">{{a.title}}</span>
+<span style="font-size:13px;color:#A8A6BC;line-height:1.45">{{a.note}}</span>
+<a href="Automation.dc.html" style="font-size:14px;font-weight:600;color:#B7A6FF;text-decoration:none">{{a.cta}}</a>
+</div>
+</sc-for>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const done = { bg: 'transparent', dot: '#1F9D6B', dotFg: '#1F1D2E', ring: '0', mark: '✓' };
+const now = { bg: '#1F1D2E', dot: '#1F1D2E', dotFg: '#B7A6FF', ring: '2px solid #6F4FF5', mark: '3' };
+const next = { bg: 'transparent', dot: '#2A2838', dotFg: '#A8A6BC', ring: '0', mark: '4' };
+return {
+steps: [
+{ ...done, title: 'Log your work', note: '4 entries this week' },
+{ ...done, mark: '✓', title: 'Drafts are ready', note: '12 posts written for you' },
+{ ...now, title: 'Review and approve', note: '9 left, about 10 minutes' },
+{ ...next, title: 'Posts go out on schedule', note: 'One platform after another' }
+],
+stats: [
+{ n: '12', label: 'Posts drafted' },
+{ n: '3', label: 'Approved' },
+{ n: '4', label: 'Platforms planned' },
+{ n: '2 of 4', label: 'Accounts connected' }
+],
+upcoming: [
+{ day: 'Monday', time: '9:00 AM', hook: 'I shipped dark mode in one evening.', where: 'IG · X · Threads · LinkedIn' },
+{ day: 'Tuesday', time: '5:00 PM', hook: 'Milestone delivered, and the client is happy.', where: 'IG · X · Threads · LinkedIn' },
+{ day: 'Thursday', time: '9:00 AM', hook: 'What I learned from a 2 AM deploy.', where: 'X · LinkedIn' }
+],
+alerts: [
+{ title: 'Connect Threads', note: 'Your tester access is ready. One more step to allow posting.', cta: 'Finish connecting' },
+{ title: 'Instagram needs an image', note: '2 approved posts use the auto-generated card.', cta: 'Review images' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

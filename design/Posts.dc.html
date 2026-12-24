@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review posts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a:hover{filter:brightness(1.12)}
+:root{color-scheme:dark}
+button,input,textarea,select{color:#F3F2F8}
+input::placeholder,textarea::placeholder{color:#8F8CA6}
+select option{background:#14131D;color:#F3F2F8}
+</style>
+</helmet>
+<div style="min-height:980px;background:#0B0A12;color:#F3F2F8;font-family:Inter,system-ui,sans-serif">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;padding:14px 40px;background:#14131D;border-bottom:1px solid #2A2838">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6C4DFF,#B58CFF);display:inline-block"></span><span style="font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px;letter-spacing:-0.01em">Sunday</span></div>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto">
+<a href="Main.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">This week</a>
+<a href="WorkLog.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Work log</a>
+<a href="Posts.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:600;text-decoration:none;background:#25203F;color:#B7A6FF">Review <span style="margin-left:6px;padding:1px 7px;border-radius:99px;background:#6F4FF5;color:#FFFFFF;font-size:12px">{{left}}</span></a>
+<a href="Queue.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Calendar</a>
+<a href="Automation.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Settings</a>
+</nav>
+<div style="display:flex;align-items:center;gap:12px"><span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#CFCDE0"><span style="width:8px;height:8px;border-radius:50%;background:#4A4666;display:inline-block"></span>Autopilot paused</span><span style="width:34px;height:34px;border-radius:50%;background:#25203F;color:#B7A6FF;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center">S</span></div>
+</header>
+<main style="max-width:1360px;margin:0 auto;box-sizing:border-box;padding:32px 40px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:36px;line-height:1.1;letter-spacing:-0.02em">Review your week</h1>
+<span style="font-size:15px;color:#CFCDE0">{{approved}} approved · {{left}} to go. Tap a post, make it yours, approve.</span>
+</div>
+<div style="width:280px;max-width:100%;display:flex;flex-direction:column;gap:6px"><div style="height:8px;border-radius:99px;background:#2A2838"><div style="width:{{pct}};height:8px;border-radius:99px;background:#6F4FF5"></div></div><span style="font-size:12px;color:#A8A6BC">{{pct}} complete</span></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<nav aria-label="Posts" style="flex:0 0 300px;max-width:100%;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="8">
+<button onClick="{{it.pick}}" style="text-align:left;font:inherit;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:{{it.bg}};border:{{it.border}};box-shadow:{{it.shadow}}">
+<span style="flex:0 0 10px;height:10px;border-radius:50%;margin-top:6px;background:{{it.dot}}"></span>
+<span style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:12px;font-weight:600;color:#A8A6BC">{{it.when}} · {{it.state}}</span><span style="font-size:14px;line-height:1.35;color:#F3F2F8">{{it.hook}}</span></span>
+</button>
+</sc-for>
+<span style="font-size:13px;color:#A8A6BC;padding:6px 14px">+ 4 more below</span>
+</nav>
+<section style="flex:1 1 440px;min-width:0;background:#14131D;border:1px solid #2A2838;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px;box-shadow:0 12px 32px rgba(0,0,0,0.35)">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:13px;font-weight:600;color:#A8A6BC">{{cur.when}} · {{cur.project}}</span><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:{{cur.pillBg}};color:{{cur.pillFg}}">{{cur.state}}</span></div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="hook" style="font-size:14px;font-weight:600">Hook <span style="font-weight:400;color:#A8A6BC">· the first line people see</span></label>
+<input id="hook" value="{{cur.hook}}" onInput="{{onHook}}" style="border:1px solid #3A3750;border-radius:14px;padding:14px 16px;font:inherit;font-size:18px;font-weight:600;color:#F3F2F8">
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="body" style="font-size:14px;font-weight:600">Story</label>
+<textarea id="body" rows="5" onInput="{{onBody}}" style="border:1px solid #3A3750;border-radius:14px;padding:14px 16px;font:inherit;font-size:15px;line-height:1.55;color:#F3F2F8;resize:vertical">{{cur.body}}</textarea>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="tags" style="font-size:14px;font-weight:600">Hashtags</label>
+<input id="tags" value="{{cur.tags}}" style="border:1px solid #3A3750;border-radius:14px;padding:12px 16px;font:inherit;font-size:14px;color:#B7A6FF">
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="font-size:13px;color:#A8A6BC">Rewrite it:</span>
+<button style="padding:8px 14px;border-radius:99px;border:1px solid #3A3750;background:#14131D;font:inherit;font-size:13px">Shorter</button>
+<button style="padding:8px 14px;border-radius:99px;border:1px solid #3A3750;background:#14131D;font:inherit;font-size:13px">Warmer</button>
+<button style="padding:8px 14px;border-radius:99px;border:1px solid #3A3750;background:#14131D;font:inherit;font-size:13px">More direct</button>
+<button style="padding:8px 14px;border-radius:99px;border:1px solid #3A3750;background:#14131D;font:inherit;font-size:13px">Add a story</button></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span style="font-size:14px;font-weight:600;flex:0 0 100%">Image</span>
+<span style="width:84px;height:84px;border-radius:14px;background:{{cur.thumb}};outline:3px solid #6F4FF5;outline-offset:2px;display:inline-block"></span>
+<span style="width:84px;height:84px;border-radius:14px;border:1.5px dashed #4A4666;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#CFCDE0;padding:6px;box-sizing:border-box">Upload your own</span>
+<span style="width:84px;height:84px;border-radius:14px;border:1.5px dashed #4A4666;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#CFCDE0;padding:6px;box-sizing:border-box">Generate with AI</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;border-top:1px solid #262436;padding-top:18px;margin-top:auto">
+<button onClick="{{skip}}" style="min-height:48px;padding:0 20px;border-radius:14px;border:1px solid #3A3750;background:#14131D;font:inherit;font-size:15px">Skip for now</button>
+<button onClick="{{approveNext}}" style="min-height:48px;padding:0 28px;border-radius:14px;border:0;background:#6F4FF5;color:#FFFFFF;font:inherit;font-size:16px;font-weight:600;box-shadow:0 8px 20px rgba(111,79,245,0.4)">Approve and next</button>
+</div>
+</section>
+<aside style="flex:0 1 380px;min-width:300px;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:16px">Live preview</h2>
+<div style="display:flex;gap:4px;padding:4px;border-radius:14px;background:#1B1A27">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.pick}}" style="flex:1;min-height:40px;border:0;border-radius:10px;font:inherit;font-size:13px;font-weight:{{t.weight}};background:{{t.bg}};color:#F3F2F8;box-shadow:{{t.shadow}}">{{t.name}}</button>
+</sc-for>
+</div>
+<div style="background:#14131D;border:1px solid #2A2838;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,0.35)">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#6C4DFF,#B58CFF)"></span><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">you</span><span style="font-size:12px;color:#A8A6BC">{{preview.sub}}</span></div></div>
+<sc-if value="{{preview.showImage}}" hint-placeholder-val="{{ true }}"><div style="height:200px;border-radius:14px;background:{{cur.thumb}};display:flex;align-items:flex-end;padding:16px;box-sizing:border-box;color:#FFFFFF;font-weight:700;font-size:18px;line-height:1.25">{{cur.project}}</div></sc-if>
+<div style="font-size:14px;line-height:1.55;white-space:pre-line;word-break:break-word">{{preview.text}}</div>
+<div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #262436;padding-top:10px"><span style="color:#A8A6BC">{{preview.note}}</span><span style="font-weight:600;color:{{preview.countColor}}">{{preview.count}}</span></div>
+</div>
+<label style="display:flex;align-items:center;gap:10px;font-size:14px"><input type="checkbox" checked style="width:18px;height:18px"> Post to {{preview.full}}</label>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+state = { sel: 1, plat: 'instagram', approved: { 0: true, 3: true, 5: true }, edits: {} };
+renderVals() {
+const s = this.state;
+const G = ['linear-gradient(135deg,#3B2BA8,#8B5CF6)','linear-gradient(135deg,#0F5F73,#2BB3A3)','linear-gradient(135deg,#7A2E5C,#E0568F)','linear-gradient(135deg,#2D3A8C,#4F8CF0)','linear-gradient(135deg,#8A4B12,#E8A33D)','linear-gradient(135deg,#1F5A3A,#59B37A)','linear-gradient(135deg,#4A2A7A,#B07CF0)','linear-gradient(135deg,#7A3A2A,#F08A5C)'];
+const P = [
+['Mon 9:00 AM','Habit tracker','I shipped dark mode in one evening.','Swapped 40 hard-coded colors for theme tokens, then tested on OLED and light screens. Lesson: set up design tokens first.','#flutter #buildinpublic #darkmode'],
+['Mon 5:00 PM','Client store','A checkout bug cost one store real sales.','Found a rounding error in the cart total. Fixed it, tested it and deployed the same day. Small bugs, big money.','#ecommerce #debugging #freelance'],
+['Tue 9:00 AM','Chat app','Push notifications are harder than chat.','Background handlers, token refresh and silent failures. Here is what finally worked.','#flutter #firebase #mobile'],
+['Tue 5:00 PM','Dashboard','Milestone delivered, and the client is happy.','Charts, filters and CSV export shipped. Here is how I scoped it so it stayed on time.','#freelance #dataviz #clientwork'],
+['Wed 9:00 AM','Habit tracker','Three small habits beat one big goal.','Why the app nudges one tiny action a day, and what the early data says.','#productdesign #habits'],
+['Wed 5:00 PM','Client store','What I learned from a 2 AM deploy.','Feature flags and a rollback plan saved the launch. Never ship without both.','#devops #freelance'],
+['Thu 9:00 AM','Chat app','Typing indicators without the lag.','A tiny debounce changed how the whole chat feels. Two lines of code.','#flutter #ux'],
+['Thu 5:00 PM','Dashboard','Charts people actually read.','Three rules I follow so a dashboard answers a question in five seconds.','#dataviz #design']];
+const get = (i) => ({ ...{ when: P[i][0], project: P[i][1], hook: P[i][2], body: P[i][3], tags: P[i][4] }, ...(s.edits[i] || {}) });
+const isApp = (i) => !!s.approved[i];
+const approved = Object.keys(s.approved).length;
+const left = 12 - approved;
+const c = get(s.sel);
+const edit = (key) => (e) => this.setState((st) => ({ edits: { ...st.edits, [st.sel]: { ...(st.edits[st.sel] || {}), [key]: e.target.value } } }));
+const next = () => this.setState((st) => ({ approved: { ...st.approved, [st.sel]: true }, sel: Math.min(st.sel + 1, 7) }));
+const skip = () => this.setState((st) => ({ sel: Math.min(st.sel + 1, 7) }));
+const items = P.map((_, i) => { const g = get(i); const on = i === s.sel; return {
+when: g.when, hook: g.hook, state: isApp(i) ? 'Approved' : 'Needs review', dot: isApp(i) ? '#1F9D6B' : '#E0A21B',
+bg: on ? '#1F1D2E' : 'transparent', border: on ? '1.5px solid #6F4FF5' : '1.5px solid transparent', shadow: on ? '0 8px 24px rgba(111,79,245,0.25)' : 'none',
+pick: () => this.setState({ sel: i }) }; });
+const full = { instagram: 'Instagram', x: 'X', threads: 'Threads', linkedin: 'LinkedIn' };
+const limits = { instagram: 2200, x: 280, threads: 500, linkedin: 3000 };
+const text = c.hook + '\n\n' + c.body + '\n\n' + c.tags;
+const lim = limits[s.plat]; const len = text.length;
+const tabs = Object.keys(full).map((k) => ({ name: k === 'instagram' ? 'Instagram' : k === 'linkedin' ? 'LinkedIn' : full[k], weight: s.plat === k ? 600 : 500, bg: s.plat === k ? '#1F1D2E' : 'transparent', shadow: s.plat === k ? '0 1px 3px rgba(0,0,0,0.5)' : 'none', pick: () => this.setState({ plat: k }) }));
+return {
+left, approved, pct: Math.round((approved / 12) * 100) + '%', items, tabs,
+cur: { when: c.when, project: c.project, hook: c.hook, body: c.body, tags: c.tags, thumb: G[s.sel], state: isApp(s.sel) ? 'Approved' : 'Needs review', pillBg: isApp(s.sel) ? '#11301F' : '#33270C', pillFg: isApp(s.sel) ? '#74E6AE' : '#F5C451' },
+preview: { text: s.plat === 'x' ? text.slice(0, 280) : text, showImage: s.plat !== 'x', sub: s.plat === 'linkedin' ? 'Freelance developer' : '@you', full: full[s.plat], count: len + ' / ' + lim, countColor: len > lim ? '#B3261E' : '#A8A6BC', note: len > lim ? 'Too long: it will be trimmed' : s.plat === 'x' ? 'Text only for now' : 'Looks good' },
+onHook: edit('hook'), onBody: edit('body'), approveNext: next, skip
+};
+}
+}
+</script>
+</body>
+</html>

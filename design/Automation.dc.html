@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a:hover{filter:brightness(1.12)}
+:root{color-scheme:dark}
+button,input,textarea,select{color:#F3F2F8}
+input::placeholder,textarea::placeholder{color:#8F8CA6}
+select option{background:#14131D;color:#F3F2F8}
+</style>
+</helmet>
+<div style="min-height:1000px;background:#0B0A12;color:#F3F2F8;font-family:Inter,system-ui,sans-serif">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;padding:14px 40px;background:#14131D;border-bottom:1px solid #2A2838">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6C4DFF,#B58CFF);display:inline-block"></span><span style="font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px;letter-spacing:-0.01em">Sunday</span></div>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto">
+<a href="Main.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">This week</a>
+<a href="WorkLog.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Work log</a>
+<a href="Posts.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Review <span style="margin-left:6px;padding:1px 7px;border-radius:99px;background:#6F4FF5;color:#FFFFFF;font-size:12px">9</span></a>
+<a href="Queue.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none;color:#CFCDE0">Calendar</a>
+<a href="Automation.dc.html" style="padding:8px 14px;border-radius:99px;font-size:14px;font-weight:600;text-decoration:none;background:#25203F;color:#B7A6FF">Settings</a>
+</nav>
+<div style="display:flex;align-items:center;gap:12px"><span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#CFCDE0"><span style="width:8px;height:8px;border-radius:50%;background:#4A4666;display:inline-block"></span>Autopilot paused</span><span style="width:34px;height:34px;border-radius:50%;background:#25203F;color:#B7A6FF;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center">S</span></div>
+</header>
+<main style="max-width:1200px;margin:0 auto;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;gap:32px">
+<header style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:40px;line-height:1.1;letter-spacing:-0.02em">Accounts and autopilot</h1>
+<p style="margin:0;font-size:16px;color:#CFCDE0;max-width:580px;line-height:1.55">Connect where you post, then let Sunday handle the rest. You can pause any time.</p>
+</header>
+<section style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:20px">Where you post</h2><span style="font-size:14px;color:#A8A6BC">2 of 4 connected</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+<sc-for list="{{accounts}}" as="a" hint-placeholder-count="4">
+<div style="background:#14131D;border:1px solid #2A2838;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 2px rgba(0,0,0,0.3)">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:44px;height:44px;border-radius:14px;background:{{a.tile}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px">{{a.mark}}</span>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">{{a.name}}</span><span style="font-size:13px;color:#A8A6BC">{{a.note}}</span></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:{{a.bg}};color:{{a.fg}}">{{a.state}}</span>
+<button style="min-height:40px;padding:0 16px;border-radius:12px;border:{{a.btnBorder}};background:{{a.btnBg}};color:{{a.btnFg}};font:inherit;font-size:14px;font-weight:600">{{a.cta}}</button>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+<section style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<div style="flex:2 1 480px;min-width:0;background:#14131D;border:1px solid #2A2838;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:22px;box-shadow:0 12px 32px rgba(0,0,0,0.35)">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:20px">Weekly autopilot</h2><span style="font-size:14px;color:#A8A6BC;line-height:1.5">We draft your week, you approve, we post.</span></div>
+<button role="switch" aria-checked="false" aria-label="Weekly autopilot" style="flex:0 0 auto;width:56px;height:32px;border-radius:99px;border:0;background:#4A4666;position:relative"><span style="position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#F3F2F8"></span></button>
+</div>
+<p style="margin:0;font-size:17px;line-height:2.2">Draft my week every <select aria-label="Day" style="font:inherit;font-weight:600;padding:6px 12px;border-radius:10px;border:1px solid #3A3750;background:#0F0E17;color:#B7A6FF"><option>Sunday</option><option>Saturday</option></select> at <select aria-label="Time" style="font:inherit;font-weight:600;padding:6px 12px;border-radius:10px;border:1px solid #3A3750;background:#0F0E17;color:#B7A6FF"><option>6:00 PM</option><option>9:00 AM</option></select>, with about <select aria-label="Posts" style="font:inherit;font-weight:600;padding:6px 12px;border-radius:10px;border:1px solid #3A3750;background:#0F0E17;color:#B7A6FF"><option>12 posts</option><option>6 posts</option><option>18 posts</option></select>.</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:14px;font-weight:600">Post times each day</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><span style="padding:9px 16px;border-radius:99px;background:#6F4FF5;color:#FFFFFF;font-size:14px;font-weight:600">9:00 AM</span><span style="padding:9px 16px;border-radius:99px;background:#6F4FF5;color:#FFFFFF;font-size:14px;font-weight:600">5:00 PM</span><span style="padding:9px 16px;border-radius:99px;border:1px dashed #4A4666;color:#CFCDE0;font-size:14px">+ Add time</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:14px;font-weight:600">Your voice</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><span style="padding:9px 16px;border-radius:99px;background:#1E1A36;color:#B7A6FF;font-size:14px;font-weight:600">Confident</span><span style="padding:9px 16px;border-radius:99px;border:1px solid #3A3750;font-size:14px">Friendly</span><span style="padding:9px 16px;border-radius:99px;border:1px solid #3A3750;font-size:14px">Technical</span><span style="padding:9px 16px;border-radius:99px;border:1px solid #3A3750;font-size:14px">Playful</span></div>
+</div>
+<label style="display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;background:#0F2A1C;border:1px solid #1F4D35"><input type="checkbox" checked disabled style="width:18px;height:18px;margin-top:2px"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;color:#74E6AE">Always ask me before posting</span><span style="font-size:13px;color:#9FDDBB;line-height:1.5">Nothing goes live until you approve it. Client names stay hidden unless you say otherwise.</span></span></label>
+</div>
+<aside style="flex:1 1 300px;min-width:260px;display:flex;flex-direction:column;gap:14px">
+<div style="background:#14131D;border:1px solid #2A2838;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px">
+<h2 style="margin:0 0 6px;font-size:16px">Recent activity</h2>
+<sc-for list="{{log}}" as="l" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid #262436"><span style="font-size:14px;color:{{l.color}}">{{l.msg}}</span><span style="font-size:12px;color:#A8A6BC">{{l.at}}</span></div>
+</sc-for>
+</div>
+<div style="background:#221A0A;border:1px solid #4A3A12;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:15px;font-weight:600;color:#F5D98A">Almost there</span>
+<span style="font-size:14px;color:#F5D98A;line-height:1.5">Connect Threads to finish setup. Until then, Threads posts are only previewed.</span>
+</div>
+</aside>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const ok = { state: 'Connected', bg: '#11301F', fg: '#74E6AE', cta: 'Manage', btnBg: '#1F1D2E', btnFg: '#F3F2F8', btnBorder: '1px solid #3A3750' };
+const todo = { state: 'Not connected', bg: '#232131', fg: '#CFCDE0', cta: 'Connect', btnBg: '#6F4FF5', btnFg: '#FFFFFF', btnBorder: '0' };
+const warn = { state: 'Needs reconnecting', bg: '#33270C', fg: '#F5C451', cta: 'Reconnect', btnBg: '#F3F2F8', btnFg: '#1F1D2E', btnBorder: '0' };
+return {
+accounts: [
+{ name: 'Instagram', note: 'Business or Creator account', mark: 'IG', tile: 'linear-gradient(135deg,#7A2E5C,#E0568F)', ...todo },
+{ name: 'X', note: 'Posts as you', mark: 'X', tile: '#2A2838', ...ok },
+{ name: 'Threads', note: 'Tester access accepted', mark: 'Th', tile: '#3A3750', ...todo },
+{ name: 'LinkedIn', note: 'Your personal profile', mark: 'in', tile: '#1F5FA8', ...warn }
+],
+log: [
+{ msg: 'Drafted 12 posts for Dec 21 to 27', at: 'Sunday, 6:00 PM', color: '#F3F2F8' },
+{ msg: 'LinkedIn login expired', at: 'Last Friday', color: '#F5C451' },
+{ msg: '11 posts published last week', at: 'Last week', color: '#74E6AE' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
