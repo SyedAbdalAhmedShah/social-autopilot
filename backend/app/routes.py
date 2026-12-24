@@ -1,12 +1,12 @@
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from .db import get_db
 from .drafting import DraftingError, draft_with_claude, next_week_slots
-from .models import PLATFORMS, Post, SocialAccount, WorkEntry, Workspace, now
+from .models import PLATFORMS, Post, PostDelivery, SocialAccount, WorkEntry, Workspace, now
 from .schemas import AccountOut, EntryIn, EntryOut, PostOut, PostPatch, SettingsOut, SettingsPatch
 
 router = APIRouter(prefix="/api")
@@ -124,7 +124,11 @@ def _transition(db: Session, post: Post, allowed: set[str], to: str) -> Post:
 
 @router.post("/posts/{id}/approve", response_model=PostOut)
 def approve(id: int, ws: Workspace = Depends(current_workspace), db: Session = Depends(get_db)):
-    return _transition(db, owned(db, Post, id, ws), {"draft", "failed"}, "queued")  # failed -> queued = retry
+    post = owned(db, Post, id, ws)
+    if post.status == "failed":  # retry: give failed platforms fresh attempts; posted ones stay posted
+        db.execute(update(PostDelivery).where(PostDelivery.post_id == post.id, PostDelivery.status == "failed")
+                   .values(status="pending", attempts=0, error=None))
+    return _transition(db, post, {"draft", "failed"}, "queued")
 
 
 @router.post("/posts/{id}/unapprove", response_model=PostOut)
