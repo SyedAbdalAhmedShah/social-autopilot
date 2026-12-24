@@ -18,9 +18,10 @@ export type Settings = {
   timezone: string; automationOn: boolean; genDay: number; genHour: number; postsPerWeek: number;
   tone: string; slots: string[]; githubRepos: string[];
 };
-type ApiPost = { id: number; status: string; scheduledAt: string | null; project: string; hook: string; body: string; hashtags: string[] };
+type ApiDelivery = { platform: string; status: string; error: string | null; attempts: number };
+type ApiPost = { id: number; status: string; scheduledAt: string | null; project: string; hook: string; body: string; hashtags: string[]; deliveries: ApiDelivery[] };
 type ApiEntry = { id: number; text: string; isPrivate: boolean; createdAt: string };
-type ApiAccount = { platform: string; connected: boolean };
+type ApiAccount = { platform: string; connected: boolean; expiresAt: string | null };
 type Data = { settings: Settings; posts: ApiPost[]; entries: ApiEntry[]; accounts: ApiAccount[] };
 type Edit = Partial<Pick<Post, 'hook' | 'body' | 'tags'>>;
 
@@ -35,13 +36,29 @@ function zoned(at: string | Date, tz: string) {
 export const slotLabel = (s: string) => { const [h, m] = s.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
 const short = (ms: number, withMonth = true) => new Date(ms).toLocaleDateString('en-US', { timeZone: 'UTC', ...(withMonth && { month: 'short' }), day: 'numeric' });
 const parseTags = (t: string) => t.split(/[\s,]+/).map((x) => x.replace(/^#+/, '')).filter(Boolean);
+const platformName = (p: string) => PLATFORMS.find((x) => x.toLowerCase() === p) ?? p;
+const MAX_ATTEMPTS = 3; // backend/app/worker.py
+// why a post did not (fully) go out; '' when nothing failed
+function problem(p: ApiPost) {
+  const bad = p.deliveries.filter((d) => d.status === 'failed').map((d) => { const e = d.error ?? 'failed', n = platformName(d.platform); return e.startsWith(n) ? e : `${n}: ${e}`; });
+  if (p.status === 'failed') return bad.join(' · ') || 'No connected account could publish it.';
+  if (p.status === 'queued' && bad.length) {
+    const n = Math.max(...p.deliveries.map((d) => d.attempts));
+    return `Retrying (attempt ${n} of ${MAX_ATTEMPTS}) · ${bad.join(' · ')}`;
+  }
+  return '';
+}
+export type Problem = { id: number; hook: string; when: string; reason: string; failed: boolean };
+export type Expiring = { platform: string; days: number };
 
 type Ctx = {
   posts: Post[]; entries: Entry[]; accounts: Accounts; settings: Settings; autopilot: boolean; approvedCount: number;
   weekDates: number[]; weekLabel: string; slotLabels: string[];
+  problems: Problem[]; expiring: Expiring[];
   editPost: (id: number, patch: Edit) => void;
   savePost: (id: number) => Promise<void>;
   approvePost: (id: number) => Promise<void>;
+  retryPost: (id: number) => Promise<void>;
   addEntry: (text: string, priv: boolean) => Promise<void>;
   patchSettings: (patch: Partial<Settings>) => Promise<void>;
   generate: () => Promise<void>;
@@ -73,7 +90,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return {
         z, post: {
           id: p.id, status: p.status, approved: p.status !== 'draft', project: p.project, hook: p.hook, body: p.body,
-          tags: p.hashtags.map((h) => `#${h}`).join(' '), thumb: THUMBS[p.id % THUMBS.length], day: z.wd, time: z.time, ...edits[p.id],
+          tags: p.hashtags.map((h) => `#${h}`).join(' '), thumb: THUMBS[p.id % THUMBS.length], day: z.wd, time: z.time, problem: problem(p), ...edits[p.id],
         } as Post,
       };
     });
@@ -106,12 +123,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       weekDates: DAYS.map((_, i) => new Date(monday + i * DAY_MS).getUTCDate()),
       weekLabel: `${short(monday)} to ${short(end, !sameMonth)}`,
       slotLabels,
+      // across all weeks: a failure from last week must not hide because the newest week is shown
+      problems: mapped.filter((m) => m.post.problem).map((m) => ({
+        id: m.post.id, hook: m.post.hook, reason: m.post.problem, failed: m.post.status === 'failed',
+        when: `${DAYS[m.z.wd]} ${short(m.z.monday + m.z.wd * DAY_MS)}, ${m.z.time}`,
+      })),
+      expiring: data.accounts.filter((a) => a.connected && a.expiresAt)
+        .map((a) => ({ platform: platformName(a.platform), days: Math.floor((Date.parse(a.expiresAt!) - Date.now()) / DAY_MS) }))
+        .filter((a) => a.days <= 14),
       editPost: (id, patch) => setEdits((x) => ({ ...x, [id]: { ...x[id], ...patch } })),
       savePost: save,
       approvePost: async (id) => {
         await save(id); // don't approve text the server hasn't got
         putPost(await run(api<ApiPost>(`/posts/${id}/approve`, { method: 'POST' })));
       },
+      retryPost: async (id) => { putPost(await run(api<ApiPost>(`/posts/${id}/approve`, { method: 'POST' }))); },
       addEntry: async (text, priv) => {
         const e = await run(api<ApiEntry>('/entries', { method: 'POST', body: JSON.stringify({ text, isPrivate: priv }) }));
         setData((d) => d && { ...d, entries: [e, ...d.entries] });

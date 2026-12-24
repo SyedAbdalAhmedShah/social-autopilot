@@ -2,6 +2,7 @@
 export type Post = {
   id: number; status: string; approved: boolean; project: string; hook: string; body: string; tags: string; thumb: string;
   day: number; time: string; // weekday 0=Mon and "9:00 AM", both in the workspace timezone
+  problem: string; // why it failed or is retrying; '' if fine
 };
 export type Entry = { id: number; day: string; text: string; priv: boolean };
 

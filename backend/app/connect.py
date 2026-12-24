@@ -9,6 +9,7 @@ import base64
 import hashlib
 import secrets
 import sys
+from datetime import timedelta
 from getpass import getpass
 from urllib.parse import parse_qs, urlencode, urlparse
 
@@ -16,7 +17,7 @@ from sqlalchemy import select
 
 from .crypto import encrypt
 from .db import SessionLocal
-from .models import SocialAccount, Workspace
+from .models import SocialAccount, Workspace, now
 from .publishers import X_AUTHORIZE, X_REDIRECT, X_SCOPES, save_x_tokens, threads_me, x_client_creds, x_me, x_token
 
 
@@ -43,8 +44,9 @@ def threads() -> None:
     me = threads_me(token)  # raises with the platform's message if the token is bad
 
     def fill(a):
-        # shortcut: expiry unknown from a pasted token; long-lived Threads tokens last 60 days, refresh flow comes with OAuth
-        a.access_token_enc, a.expires_at = encrypt(token), None
+        # shortcut: a pasted token's real expiry is unknown; long-lived Threads tokens last 60 days, so assume it is fresh.
+        # Replace with Threads' refresh_access_token call when OAuth lands.
+        a.access_token_enc, a.expires_at = encrypt(token), now() + timedelta(days=60)
     _store("threads", me["id"], fill)
     print(f"Connected Threads as @{me.get('username', '?')} (id {me['id']}).")
 

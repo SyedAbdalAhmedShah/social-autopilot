@@ -109,3 +109,22 @@ def test_slots_and_prompt():
     assert next_week_slots("UTC", ["09:00"], 1, today=date(2026, 12, 28))[0].day == 4  # on a Monday: the following one
     p = build_prompt([("Acme checkout", True), ("Dark mode", False)], 2, "calm")
     assert "- [private] Acme checkout" in p and "- Dark mode" in p and "exactly 2" in p
+
+
+def test_failures_and_expiry_are_visible(client):
+    from datetime import timedelta
+    from app.models import PostDelivery, SocialAccount, now
+    s = next(app.dependency_overrides[get_db]())
+    post = s.query(Post).first()
+    post.status = "failed"
+    s.add(PostDelivery(post_id=post.id, platform="x", status="failed", error="X post 402: credits depleted", attempts=3))
+    s.add(SocialAccount(workspace_id=post.workspace_id, platform="threads", access_token_enc="c", expires_at=now() + timedelta(days=5)))
+    s.add(SocialAccount(workspace_id=post.workspace_id, platform="x", access_token_enc="c", refresh_token_enc="r", expires_at=now()))
+    s.commit()
+    p = client.get("/api/posts").json()[0]
+    assert p["deliveries"] == [{"platform": "x", "status": "failed", "error": "X post 402: credits depleted", "attempts": 3}]
+    accts = {a["platform"]: a for a in client.get("/api/accounts").json()}
+    assert accts["threads"]["expiresAt"] and accts["x"]["expiresAt"] is None  # X refreshes itself
+    retried = client.post(f"/api/posts/{post.id}/approve").json()  # Retry button
+    assert retried["status"] == "queued" and retried["deliveries"][0]["status"] == "pending"
+    assert client.delete(f"/api/posts/{post.id}").status_code == 204  # deliveries go with it

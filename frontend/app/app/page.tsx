@@ -5,7 +5,9 @@ import { useStore } from '@/lib/store';
 import { DAYS, PLATFORMS } from '@/lib/data';
 
 export default function Home() {
-  const { posts, approvedCount, entries, accounts, weekLabel, generate } = useStore();
+  const { posts, approvedCount, entries, accounts, weekLabel, generate, problems, expiring, retryPost, autopilot, settings } = useStore();
+  const [retrying, setRetrying] = useState(0);
+  const retry = async (id: number) => { setRetrying(id); try { await retryPost(id); } catch {} finally { setRetrying(0); } };
   const [busy, setBusy] = useState(false);
   const draft = async () => { setBusy(true); try { await generate(); } catch {} finally { setBusy(false); } };
   const total = posts.length;
@@ -76,9 +78,19 @@ export default function Home() {
         <section className="card" style={{ flex: '1 1 300px', minWidth: 0, background: '#221A0A', borderColor: 'var(--warn-line)' }}>
           <h2 style={{ fontSize: 18, color: '#F5D98A', marginBottom: 12 }}>Needs your attention</h2>
           <div className="stack g12">
-            {!accounts.Threads && <Alert title="Connect Threads" note="One more step before it can post for you." cta="Finish connecting" />}
-            {!accounts.Instagram && <Alert title="Connect Instagram" note="Needs a Business or Creator account." cta="Connect now" />}
-            {accounts.Threads && accounts.Instagram && <p className="soft" style={{ margin: 0 }}>Nothing needs attention.</p>}
+            {problems.map((x) => (
+              <div key={x.id} className="card stack g8" style={{ padding: 14, borderRadius: 14 }}>
+                <strong style={{ fontSize: 15 }}>{x.failed ? 'Post failed' : 'Post is retrying'} · <span className="muted" style={{ fontWeight: 500 }}>{x.when}</span></strong>
+                <span style={{ fontSize: 14 }}>{x.hook}</span>
+                <span style={{ fontSize: 13, color: x.failed ? 'var(--danger)' : 'var(--warn)', overflowWrap: 'anywhere' }}>{x.reason}</span>
+                {x.failed && <button className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => retry(x.id)} disabled={retrying === x.id}>{retrying === x.id ? 'Retrying…' : 'Retry'}</button>}
+              </div>
+            ))}
+            {expiring.map((a) => (
+              <Alert key={a.platform} title={a.days < 0 ? `${a.platform} login expired` : `${a.platform} login expires in ${a.days} day${a.days === 1 ? '' : 's'}`}
+                note={`Reconnect it or its posts will fail: cd backend && .venv/bin/python -m app.connect ${a.platform.toLowerCase()}`} cta="See accounts" />
+            ))}
+            {!problems.length && !expiring.length && <p className="soft" style={{ margin: 0 }}>Nothing needs attention.{autopilot ? ` Autopilot drafts your next week every ${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][settings.genDay]}.` : ''}</p>}
           </div>
         </section>
       </div>

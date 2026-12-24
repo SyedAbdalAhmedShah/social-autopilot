@@ -146,3 +146,59 @@ def test_pkce():
     v, c = pkce()
     assert 43 <= len(v) <= 128 and "=" not in c
     assert base64.urlsafe_b64decode(c + "=") == hashlib.sha256(v.encode()).digest()
+
+
+# ---- Sunday autopilot ----
+from datetime import datetime, timezone
+
+from app.drafting import Draft, DraftingError
+from app.models import WorkEntry
+from app import worker
+
+
+def test_autopilot_drafts_once_on_its_day(db):
+    worker._draft_failed_at.clear()
+    ws = db.scalar(select(Workspace))
+    ws.automation_on, ws.gen_day, ws.gen_hour, ws.posts_per_week, ws.timezone = True, 6, 18, 2, "Asia/Karachi"
+    db.add(WorkEntry(workspace_id=ws.id, text="Shipped dark mode"))
+    db.commit()
+    calls = []
+    drafter = lambda e, n, t: calls.append(e) or [Draft(project="P", hook=f"h{i}", body="b", hashtags=["x"], image_prompt="") for i in range(n)]
+    sun_5pm = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)  # 17:00 in Karachi: too early
+    assert worker.draft_due(db, at=sun_5pm, drafter=drafter) == 0
+    sun_6pm = sun_5pm + timedelta(hours=1)
+    assert worker.draft_due(db, at=sun_6pm, drafter=drafter) == 2
+    assert worker.draft_due(db, at=sun_6pm + timedelta(minutes=1), drafter=drafter) == 0  # week taken
+    assert len(calls) == 1
+    new = db.scalars(select(Post).where(Post.hook.in_(["h0", "h1"]))).all()
+    assert {p.status for p in new} == {"draft"}  # still needs approval
+    ws.automation_on = False
+    db.commit()
+    assert worker.draft_due(db, at=sun_6pm + timedelta(days=7), drafter=drafter) == 0
+
+
+def test_autopilot_failure_waits_an_hour(db):
+    worker._draft_failed_at.clear()
+    ws = db.scalar(select(Workspace))
+    ws.automation_on, ws.gen_day, ws.gen_hour = True, 6, 0
+    db.add(WorkEntry(workspace_id=ws.id, text="x"))
+    db.commit()
+    calls = []
+    def broken(*a):
+        calls.append(1)
+        raise DraftingError("rate limit")
+    sun = datetime(2026, 12, 27, 9, tzinfo=timezone.utc)
+    worker.draft_due(db, at=sun, drafter=broken)
+    worker.draft_due(db, at=sun + timedelta(minutes=30), drafter=broken)
+    worker.draft_due(db, at=sun + timedelta(minutes=61), drafter=broken)
+    assert len(calls) == 2
+
+
+def test_error_reason_is_readable():
+    from app.publishers import _check
+    for body, want in [('{"detail":"credits depleted","billing_url":"x"}', "X post 402: credits depleted"),
+                       ('{"error":{"message":"Invalid token","code":190}}', "X post 402: Invalid token"),
+                       ("<html>gateway</html>", "X post 402: <html>gateway</html>")]:
+        with pytest.raises(RuntimeError) as e:
+            _check(httpx.Response(402, text=body), "X post")
+        assert str(e.value) == want

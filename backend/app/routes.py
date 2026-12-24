@@ -1,12 +1,10 @@
-from datetime import timedelta
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from .db import get_db
-from .drafting import DraftingError, draft_with_claude, next_week_slots
-from .models import PLATFORMS, Post, PostDelivery, SocialAccount, WorkEntry, Workspace, now
+from .drafting import DraftingError, NothingToDraft, WeekTaken, draft_with_claude, generate_week
+from .models import PLATFORMS, Post, PostDelivery, SocialAccount, WorkEntry, Workspace
 from .schemas import AccountOut, EntryIn, EntryOut, PostOut, PostPatch, SettingsOut, SettingsPatch
 
 router = APIRouter(prefix="/api")
@@ -92,26 +90,14 @@ def get_drafter():
 
 @router.post("/generate", response_model=list[PostOut], status_code=201)
 def generate(ws: Workspace = Depends(current_workspace), db: Session = Depends(get_db), drafter=Depends(get_drafter)):
-    since = now() - timedelta(days=8)
-    entries = db.scalars(select(WorkEntry).where(WorkEntry.workspace_id == ws.id, WorkEntry.created_at >= since)
-                         .order_by(WorkEntry.created_at)).all()
-    if not entries:
-        raise HTTPException(400, "no work log entries in the last week")
-    times = next_week_slots(ws.timezone, ws.slots, ws.posts_per_week)
-    # one generation per week: a double click must not pay for (and queue) a second batch
-    if db.scalar(select(Post.id).where(Post.workspace_id == ws.id, Post.scheduled_at >= times[0],
-                                       Post.scheduled_at < times[0] + timedelta(days=7)).limit(1)):
-        raise HTTPException(409, "next week already has posts; delete them to regenerate")
     try:
-        drafts = drafter([(e.text, e.is_private) for e in entries], ws.posts_per_week, ws.tone)
+        return generate_week(db, ws, drafter)
+    except NothingToDraft as e:
+        raise HTTPException(400, str(e))
+    except WeekTaken as e:
+        raise HTTPException(409, str(e))
     except DraftingError as e:
         raise HTTPException(502, str(e))
-    posts = [Post(workspace_id=ws.id, scheduled_at=t, project=d.project[:120], hook=d.hook, body=d.body,
-                  hashtags=[h.lstrip("#").strip() for h in d.hashtags if h.strip("# ")], image_prompt=d.image_prompt)
-             for d, t in zip(drafts, times)]
-    db.add_all(posts)
-    db.commit()
-    return posts
 
 
 def _transition(db: Session, post: Post, allowed: set[str], to: str) -> Post:
@@ -140,4 +126,6 @@ def unapprove(id: int, ws: Workspace = Depends(current_workspace), db: Session =
 @router.get("/accounts", response_model=list[AccountOut])
 def list_accounts(ws: Workspace = Depends(current_workspace), db: Session = Depends(get_db)):
     have = {a.platform: a for a in db.scalars(select(SocialAccount).where(SocialAccount.workspace_id == ws.id))}
-    return [AccountOut(platform=p, connected=p in have, expires_at=have[p].expires_at if p in have else None) for p in PLATFORMS]
+    # tokens with a refresh token renew themselves (X), so only the others can expire on the user
+    return [AccountOut(platform=p, connected=p in have,
+                       expires_at=have[p].expires_at if p in have and not have[p].refresh_token_enc else None) for p in PLATFORMS]

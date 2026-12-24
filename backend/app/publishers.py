@@ -26,8 +26,19 @@ def post_text(post: Post, limit: int) -> str:
 
 def _check(r: httpx.Response, what: str) -> dict:
     if r.is_error:
-        raise RuntimeError(f"{what} {r.status_code}: {r.text[:500]}")
+        raise RuntimeError(f"{what} {r.status_code}: {_reason(r)}")
     return r.json()
+
+
+def _reason(r: httpx.Response) -> str:
+    """The human part of an API error (X: detail, Meta: error.message); the raw body if there is none."""
+    try:
+        j = r.json()
+        err = j.get("error")
+        msg = j.get("detail") or j.get("title") or (err.get("message") if isinstance(err, dict) else err)
+    except (ValueError, AttributeError):
+        msg = None
+    return str(msg) if msg else r.text[:500]
 
 
 # ---- Threads ----

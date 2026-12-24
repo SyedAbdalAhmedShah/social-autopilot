@@ -68,6 +68,13 @@ class PostPatch(Schema):
     platforms: list[Platform] | None = None
 
 
+class DeliveryOut(Schema):
+    platform: str
+    status: str  # pending|sending|posted|failed
+    error: str | None
+    attempts: int
+
+
 class PostOut(Schema):
     id: int
     status: str
@@ -79,6 +86,7 @@ class PostOut(Schema):
     image_prompt: str
     image_url: str
     platforms: list[str]
+    deliveries: list[DeliveryOut]
     created_at: UTC
 
 

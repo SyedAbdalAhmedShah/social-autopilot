@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 PLATFORMS = ("instagram", "x", "threads", "linkedin")
 
@@ -73,6 +73,7 @@ class Post(Base):
     image_url: Mapped[str] = mapped_column(Text, default="")
     platforms: Mapped[list[str]] = mapped_column(JSON, default=lambda: list(PLATFORMS))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    deliveries: Mapped[list["PostDelivery"]] = relationship(lazy="selectin", cascade="all, delete-orphan", order_by="PostDelivery.platform")
 
 
 class PostDelivery(Base):

@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import { LIMITS, PLATFORMS, postText, when, type Platform } from '@/lib/data';
 
 export default function Review() {
-  const { posts, approvedCount, editPost, savePost, approvePost } = useStore();
+  const { posts, approvedCount, editPost, savePost, approvePost, retryPost } = useStore();
   const [sel, setSel] = useState(0);
   const [plat, setPlat] = useState<Platform>('Instagram');
   const [toast, setToast] = useState('');
@@ -58,9 +58,9 @@ export default function Review() {
         <nav aria-label="Posts" className="plist">
           {posts.map((x, i) => (
             <button key={x.id} className={`pitem ${i === sel ? 'sel' : ''}`} onClick={() => setSel(i)} aria-current={i === sel}>
-              <i style={{ background: x.approved ? '#1F9D6B' : '#E0A21B' }} />
+              <i style={{ background: x.status === 'failed' ? '#E0564F' : x.approved ? '#1F9D6B' : '#E0A21B' }} />
               <span className="stack" style={{ gap: 3, minWidth: 0 }}>
-                <span className="muted" style={{ fontSize: 12, fontWeight: 600 }}>{when(x)} · {x.approved ? 'Approved' : 'Needs review'}</span>
+                <span className="muted" style={{ fontSize: 12, fontWeight: 600 }}>{when(x)} · {label(x.status)}</span>
                 <span style={{ fontSize: 14, lineHeight: 1.35 }}>{x.hook}</span>
               </span>
             </button>
@@ -69,8 +69,14 @@ export default function Review() {
         <section className="card card-lg stack" style={{ gap: 18, minWidth: 0 }}>
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <span className="muted" style={{ fontSize: 13, fontWeight: 600 }}>{when(p)} · {p.project}</span>
-            <span className={`pill ${p.approved ? 'pill-ok' : 'pill-warn'}`}>{p.approved ? 'Approved' : 'Needs review'}</span>
+            <span className={`pill ${p.status === 'failed' ? '' : p.approved ? 'pill-ok' : 'pill-warn'}`} style={p.status === 'failed' ? { color: 'var(--danger)' } : undefined}>{label(p.status)}</span>
           </div>
+          {p.problem && (
+            <div className="row wrap g12" role="status" style={{ padding: 12, borderRadius: 12, background: '#3A1414', border: '1px solid #6B2A2A', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 14, color: 'var(--danger)', overflowWrap: 'anywhere', flex: '1 1 240px' }}>{p.problem}</span>
+              {p.status === 'failed' && <button className="btn btn-sm" onClick={() => retryPost(p.id).catch(() => {})}>Retry</button>}
+            </div>
+          )}
           <div><label className="lbl" htmlFor="hook">Hook <span className="muted" style={{ fontWeight: 400 }}>· the first line people see</span></label>
             <input id="hook" className="input" style={{ fontSize: 18, fontWeight: 600 }} value={p.hook} onChange={(e) => editPost(p.id, { hook: e.target.value })} onBlur={blur} disabled={p.status === 'posted'} /></div>
           <div><label className="lbl" htmlFor="body">Story</label>
@@ -111,3 +117,5 @@ export default function Review() {
     </div>
   );
 }
+
+const label = (status: string) => ({ draft: 'Needs review', queued: 'Approved', posted: 'Posted', failed: 'Failed' })[status] ?? status;

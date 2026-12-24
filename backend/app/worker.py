@@ -6,22 +6,29 @@ Delivery rules (one post_deliveries row per post+platform):
 - A row still 'sending' at the next tick means we crashed mid-call: the post may or may not be live,
   so it's marked failed and never retried automatically. Double posting is worse than a missed post.
 - API errors retry on later ticks, up to MAX_ATTEMPTS.
+
+It also drafts next week for workspaces with the autopilot on, at their chosen day and hour (drafts only;
+the user still approves every post).
 """
 import logging
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .db import SessionLocal
-from .models import Post, PostDelivery, SocialAccount, now
+from .drafting import DraftingError, NothingToDraft, WeekTaken, draft_with_claude, generate_week
+from .models import Post, PostDelivery, SocialAccount, Workspace, now
 from .publishers import PUBLISHERS
 
 MAX_ATTEMPTS = 3
 INTERRUPTED = "interrupted mid-send; check the platform, then re-approve the post to retry"
+DRAFT_RETRY = timedelta(hours=1)
 log = logging.getLogger("worker")
+_draft_failed_at: dict[int, datetime] = {}  # shortcut: in memory, so a restart retries at once; fine for one worker
 
 
 def _delivery(db: Session, post: Post, platform: str) -> PostDelivery | None:
@@ -90,6 +97,27 @@ def publish_due(db: Session, at: datetime | None = None, publishers=PUBLISHERS) 
     return sent
 
 
+def draft_due(db: Session, at: datetime | None = None, drafter=draft_with_claude) -> int:
+    """Autopilot: from the chosen weekday and hour on, draft next week once. Returns how many posts were drafted."""
+    at = at or now()
+    made = 0
+    for ws in db.scalars(select(Workspace).where(Workspace.automation_on)).all():
+        local = at.astimezone(ZoneInfo(ws.timezone))
+        if local.weekday() != ws.gen_day or local.hour < ws.gen_hour:
+            continue
+        if (t := _draft_failed_at.get(ws.id)) and at - t < DRAFT_RETRY:
+            continue
+        try:
+            made += len(generate_week(db, ws, drafter, today=local.date()))
+            log.info("workspace %s: drafted next week", ws.id)
+        except (NothingToDraft, WeekTaken):
+            pass  # nothing logged yet, or already drafted (by hand or an earlier tick)
+        except DraftingError as e:
+            _draft_failed_at[ws.id] = at
+            log.warning("workspace %s: drafting failed, retrying in an hour: %s", ws.id, e)
+    return made
+
+
 def main(interval: int = 60):
     # shortcut: a plain polling loop, one process; move to ARQ + Redis when Sunday generation and many users need a real queue
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
@@ -97,6 +125,7 @@ def main(interval: int = 60):
     while True:
         try:
             with SessionLocal() as db:
+                draft_due(db)
                 publish_due(db)
         except Exception:
             log.exception("tick failed")
